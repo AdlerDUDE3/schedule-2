@@ -4,6 +4,7 @@ export interface Appearance {
   skin: number;
   face: number;
   eyes: number;
+  eyeColor: number;
   brows: number;
   mouth: number;
   facialHair: number;
@@ -20,7 +21,7 @@ export interface Appearance {
 }
 
 export function defaultAppearance(): Appearance {
-  return { name: 'Player', build: 1, skin: 3, face: 0, eyes: 0, brows: 0, mouth: 0, facialHair: 0, hair: 1, hairColor: 1, topStyle: 0, topColor: 4, pantsStyle: 0, pantsColor: 2, shoesColor: 0, hat: 0, hatColor: 0, glasses: 0 };
+  return { name: 'Player', build: 1, skin: 3, face: 0, eyes: 0, eyeColor: 0, brows: 0, mouth: 0, facialHair: 0, hair: 1, hairColor: 1, topStyle: 0, topColor: 4, pantsStyle: 0, pantsColor: 2, shoesColor: 0, hat: 0, hatColor: 0, glasses: 0 };
 }
 
 type NumericKey = Exclude<keyof Appearance, 'name'>;
@@ -30,6 +31,7 @@ export const OPTION_COUNTS: Record<NumericKey, number> = {
   skin: 12,
   face: 3,
   eyes: 6,
+  eyeColor: 8,
   brows: 5,
   mouth: 5,
   facialHair: 5,
@@ -48,8 +50,9 @@ export const OPTION_COUNTS: Record<NumericKey, number> = {
 export const OPTION_LABELS: Record<NumericKey, string[] | null> = {
   build: ['Slim', 'Average', 'Stocky'],
   skin: null,
-  face: ['Round', 'Square', 'Long'],
-  eyes: ['Easygoing', 'Wide', 'Sleepy', 'Sharp', 'Shifty', 'Starry'],
+  face: ['Round', 'Strong Jaw', 'Long'],
+  eyes: ['Bright', 'Wide', 'Happy', 'Sharp', 'Side-Eye', 'Sparkly'],
+  eyeColor: null,
   brows: ['Natural', 'Thick', 'Thin', 'Angry', 'Worried'],
   mouth: ['Smirk', 'Grin', 'Flat', 'Frown', 'Open'],
   facialHair: ['None', 'Stubble', 'Mustache', 'Goatee', 'Full Beard'],
@@ -67,6 +70,7 @@ export const OPTION_LABELS: Record<NumericKey, string[] | null> = {
 
 export const SKIN_TONES = ['#fde3cf', '#f6cfae', '#eebf94', '#e0a87c', '#c98e62', '#b07850', '#966040', '#7c4c32', '#633a26', '#4c2c1e', '#f1c7a8', '#d7a07a'];
 export const HAIR_COLORS = ['#141210', '#3b2516', '#6b4325', '#9a6a3a', '#d3a458', '#efd68f', '#b8482c', '#8f8f8f', '#e9e4da', '#3a5fd1', '#d9468e', '#3dbb6d'];
+export const EYE_COLORS = ['#5b3a24', '#2f6fb8', '#3f8f4f', '#7a7f87', '#9a6a3a', '#5a3fa0', '#1d1d1d', '#c08a2e'];
 export const COLORS = ['#e7e2d6', '#2b2b2e', '#c8342f', '#e48a2e', '#3f8f4f', '#2f6fb8', '#6b3fa0', '#e3c94b', '#7a5236', '#5f6b75', '#2a3b5a', '#d97aa6'];
 
 export function validateAppearance(x: unknown): Appearance {

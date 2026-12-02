@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { COLORS, HAIR_COLORS, OPTION_COUNTS, OPTION_LABELS, SKIN_TONES, randomAppearance, saveLocalAppearance, validateAppearance, type Appearance } from '../character/appearance';
+import { COLORS, EYE_COLORS, HAIR_COLORS, OPTION_COUNTS, OPTION_LABELS, SKIN_TONES, randomAppearance, saveLocalAppearance, validateAppearance, type Appearance } from '../character/appearance';
 import { animateRig, buildCharacter, type CharacterRig } from '../character/model';
 import { fitToWindow } from '../render/renderer';
 import { el } from './dom';
@@ -8,7 +8,7 @@ type Key = keyof typeof OPTION_COUNTS;
 
 const SECTIONS: { title: string; rows: { key: Key; label: string; palette?: string[] }[] }[] = [
   { title: 'Body', rows: [{ key: 'build', label: 'Build' }, { key: 'skin', label: 'Skin', palette: SKIN_TONES }] },
-  { title: 'Face', rows: [{ key: 'face', label: 'Head' }, { key: 'eyes', label: 'Eyes' }, { key: 'brows', label: 'Brows' }, { key: 'mouth', label: 'Mouth' }, { key: 'facialHair', label: 'Facial hair' }] },
+  { title: 'Face', rows: [{ key: 'face', label: 'Head' }, { key: 'eyes', label: 'Eyes' }, { key: 'eyeColor', label: 'Eye color', palette: EYE_COLORS }, { key: 'brows', label: 'Brows' }, { key: 'mouth', label: 'Mouth' }, { key: 'facialHair', label: 'Facial hair' }] },
   { title: 'Hair', rows: [{ key: 'hair', label: 'Style' }, { key: 'hairColor', label: 'Color', palette: HAIR_COLORS }] },
   { title: 'Clothes', rows: [{ key: 'topStyle', label: 'Top' }, { key: 'topColor', label: 'Top color', palette: COLORS }, { key: 'pantsStyle', label: 'Pants' }, { key: 'pantsColor', label: 'Pants color', palette: COLORS }, { key: 'shoesColor', label: 'Shoes', palette: COLORS }] },
   { title: 'Extras', rows: [{ key: 'hat', label: 'Hat' }, { key: 'hatColor', label: 'Hat color', palette: COLORS }, { key: 'glasses', label: 'Glasses' }] },
@@ -117,7 +117,8 @@ export function runCreator(renderer: THREE.WebGLRenderer, ui: HTMLElement, initi
     const refresh = (): void => refreshers.forEach((f) => f());
     refresh();
 
-    let yaw = 0.5;
+    const fixedYaw = new URLSearchParams(location.search).get('creatorYaw');
+    let yaw = fixedYaw !== null ? Number(fixedYaw) : 0.5;
     let dragging = false;
     let lastX = 0;
     const canvas = renderer.domElement;
@@ -146,7 +147,7 @@ export function runCreator(renderer: THREE.WebGLRenderer, ui: HTMLElement, initi
       camera.position.set(wide ? -1.3 : 0, 1.2, 5.6);
       camera.lookAt(wide ? -1.3 : 0, 0.95, 0);
       turntable.position.x = 0;
-      if (!dragging) yaw += 0.004;
+      if (!dragging && fixedYaw === null) yaw += 0.004;
       turntable.rotation.y = yaw;
       const t = (performance.now() - t0) / 1000;
       if (rig) animateRig(rig, 'idle', t, 0);
