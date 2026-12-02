@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { parseClientMsg, parseHostMsg, PROTOCOL } from '../../src/net/messages';
 import { makeRoomCode, MemoryTransport, peerIdFor, TransportError } from '../../src/net/transport';
 import { defaultAppearance } from '../../src/character/appearance';
@@ -58,8 +58,7 @@ describe('transport helpers', () => {
     const back: unknown[] = [];
     conn.onMessage((m) => back.push(m));
     conn.send({ t: 'pose', pose: pose as never });
-    await new Promise((r) => setTimeout(r, 5));
+    await vi.waitFor(() => expect(back).toEqual([{ t: 'start' }]));
     expect(got).toHaveLength(1);
-    expect(back).toEqual([{ t: 'start' }]);
   });
 });
