@@ -37,7 +37,7 @@ Multiplayer is co-op: **friends build one shared empire together**.
 
 ## 3. Non-goals (v1)
 
-- Guns and shooting. Conflict is fists and a bat, plus escaping and evading.
+- Gore. Combat is stylized: hit flashes and knockdowns, no blood or dismemberment.
 - Voice chat (players can use Discord).
 - Touch or mobile controls.
 - A world that keeps running while nobody is hosting.
@@ -50,9 +50,10 @@ Multiplayer is co-op: **friends build one shared empire together**.
   designs, art, UI or music. Mechanics from the genre are fine. The map, names,
   characters and look must be original. Screenshots are mood reference only
   (stylized low-poly, warm sunsets, grimy labs).
-- **Real-world drug manufacturing information.** Every production step uses
-  fictional, abstract ingredients and minigames. No real chemicals or
-  precursors, no real processes.
+- **Real-world drug manufacturing information.** Items may carry plain labels
+  the owner asked for (Pills, Acid, Red Phosphorus, Coca Seeds), but every
+  production step is a made-up minigame with no real amounts, conditions,
+  procedures or chemistry.
 - Buttons or menus that do nothing.
 - A game that only really works in single player.
 - Losing progress (a cleared browser, a closed tab).
@@ -93,6 +94,12 @@ Multiplayer: host-in-browser P2P (owner's choice) vs. a dedicated Node server
    Per player: **cash on hand**, backpack inventory, health, appearance,
    position.
 6. Name: **Supply X**.
+7. **Guns**, bought at the black-market warehouse.
+8. Meth and cocaine **machines are bought at the black-market warehouse**.
+9. **Meth** is made from **Pills** (from the meth supplier) plus **Acid** and
+   **Red Phosphorus**.
+10. **Cocaine** and **weed** are both **grown in planters** from **seeds bought
+    from their supplier**.
 
 ---
 
@@ -189,12 +196,13 @@ mood (warm sunsets, sodium streetlights, neon at night).
 | **Southside** (poor) | Small houses, run-down apartments | **Starlite Motel**, corner customers, pawn shop, laundromat |
 | **Corner Strip** | Gas station, convenience store, parking lots | **Pump N' Go** (the GDD's Gas-Mart role), car lot |
 | **Downtown** | Taller buildings, heavy police | Bank, **Keystone Realty** (property office), restaurants, police HQ |
-| **Ironworks** (industrial) | Warehouses, factories, docks | Warehouses for sale, Vultures HQ, docks |
+| **Ironworks** (industrial) | Warehouses, factories, docks | **Black-market warehouse** (guns, machines, Acid, Red Phosphorus), warehouses for sale, Vultures HQ, docks |
 | **Maple Heights** (residential) | Houses, apartments, park | Hardware store, clothing shop, park customers |
 | **Crestview** (wealthy, late unlock) | Large houses, luxury cars | Rich customers, HQ property, final story |
 
 - **Enterable:** the RV, Pump N' Go, the motel room and office, the hardware
-  store, the clothing shop, Keystone Realty, the car lot office, all owned
+  store, the clothing shop, Keystone Realty, the car lot office, the
+  black-market warehouse, all owned
   properties, supplier hideouts, Vultures HQ (story), and the police station
   lobby. Other buildings are façades.
 - Day/night cycle: **1 in-game hour = 1 real minute**. Players sleep in a bed
@@ -223,11 +231,17 @@ who they are and tells the player to stay small until they're strong.
 **Cast (all original):**
 - **Uncle Dez:** in prison, calls from a payphone, dry humor, mentor.
 - **Weed supplier: Mari "Greenhouse" Vega.** Runs a failing plant nursery in
-  Maple Heights. Upbeat and talks to her plants.
+  Maple Heights and sells **weed seeds** (several strains, more as the
+  relationship grows). Upbeat and talks to her plants.
 - **Meth-line supplier: Lyle Hatch.** A paranoid junkyard owner in Ironworks
-  with a lab in a shipping container. Speaks in conspiracy theories.
+  who sells **Pills**. Speaks in conspiracy theories.
 - **Cocaine-line supplier: Celeste Ibarra.** A calm, dangerous shipping-company
-  executive at the docks. Requires respect and a large introduction fee.
+  executive at the docks who sells **coca seeds**. Requires respect and a large
+  introduction fee.
+- **Black-market warehouse: "Sully" Okafor.** A deadpan quartermaster who
+  runs the black-market warehouse in Ironworks. Sells guns, ammo, meth and
+  cocaine machines, Acid and Red Phosphorus. Opens to the player at L10 after
+  a referral (from Mari or a Trusted customer).
 - **The Vultures:** leader **Victor Crane**; enforcer **"Tiny" Boone**;
   accountant **Lena Moss**; street boss **Hutch**. They have turf zones
   (Southside, then Ironworks).
@@ -254,19 +268,28 @@ choices, and short scripted camera moments.
 
 All processes are **fictional and abstract**.
 
-| Line | Unlock | Inputs (fictional) | Process (minigame) | Output |
-|---|---|---|---|---|
-| **Weed** | Start | Seeds (strains), soil, water, fertilizer (optional) | Plant in pot → water when dry → grows over in-game hours under a grow light → harvest buds → (optional) drying rack → package | Buds → baggies/jars |
-| **Meth** | L12 + 2,500 lifetime weed sales + Lyle's mission | "X-Base Kit" and "Catalyst Gel" (both fictional) from Lyle | Lab station: hold the temperature needle in the green zone while a bar fills → pour into a cooling tray → break crystals | Crystal → baggies |
-| **Cocaine** | L24 + meth line established + Celeste's mission + $25k fee | "Leaf Bales" (fictional) from Celeste's shipments | Press station: rhythm prompts → brick → cutting table (choose quality vs. yield) | Brick → baggies |
+| Line | Unlock | Inputs | Where inputs come from | Process (made-up minigames) | Output |
+|---|---|---|---|---|---|
+| **Weed** | Start | Weed seeds (strains), soil, water, fertilizer (optional) | Seeds: Uncle Dez's starter stash, then **Mari**. Soil and fertilizer: hardware store / Pump N' Go | **Planter**: plant seed → water when dry → grows over in-game hours under a grow light → harvest buds → (optional) drying rack → package | Buds → baggies/jars |
+| **Meth** | L12 + $2,500 lifetime weed sales + Lyle's mission | **Pills**, **Acid**, **Red Phosphorus** | Pills: **Lyle**. Acid and Red Phosphorus: **black-market warehouse** | **Chem Station** (black-market machine): load Pills + Acid + Red Phosphorus → hold a needle in the green zone while a bar fills → pour into a **Crystal Tray** (machine) → cool on a timer → break crystals → package | Crystal → baggies |
+| **Cocaine** | L24 + meth line established + Celeste's mission + $25k intro fee | **Coca seeds**, soil, water | Seeds: **Celeste**. Soil: hardware store | **Planter** (same planters as weed): grow coca plants → harvest leaves → **Leaf Dryer** (machine) → **Extractor** (machine; rhythm prompts) → **Brick Press** (machine) → cutting table (choose quality vs. yield) → package | Brick → baggies |
+
+- **Machines** for meth and cocaine (Chem Station, Crystal Tray, Leaf Dryer,
+  Extractor, Brick Press) are **bought only at the black-market warehouse**,
+  then carried or driven to a property and placed in build mode. Better
+  tiers unlock with level.
+- Weed gear (planters, grow lights, packaging station, mixing station) comes
+  from the hardware store.
+- Planters are shared by weed and cocaine. A coca plant grows slower and
+  needs a better grow light.
 
 - **Quality** (Trash/Poor/Standard/Premium/Heavenly) comes from the strain or
   input grade, minigame accuracy, and equipment tier.
 - **Packaging:** baggie (1 unit) or jar (5 units). Packaging station or by hand
   (slower).
-- **Equipment tiers** unlock with levels: basic pot → better pot → hydro tray;
-  basic grow light → pro light; packaging station → auto-packager; mixer →
-  auto-mixer; lab tiers; press tiers.
+- **Equipment tiers** unlock with levels: basic planter → better planter →
+  hydro tray; basic grow light → pro light; packaging station → auto-packager;
+  mixer → auto-mixer; Chem Station tiers; Extractor and Brick Press tiers.
 
 ## 14. Mixing
 
@@ -335,12 +358,13 @@ Every app works.
   - L2–5: packaging station, mixing station, second pot, more customers and
     ingredients, starter car purchase.
   - L6–10: motel story (L5–6), grow light upgrade, first dealer slot (L8),
-    Maple Heights customers.
-  - L11–15: meth line (L12+), better mixer, employees (motel: 2), **first
-    warehouse (L15)**.
-  - L16–24: Ironworks turf, more dealer slots, van/sedan, Lyle tier 2,
-    **advanced warehouse (L25)**.
-  - L24–35: cocaine line, Crestview, sports car, box truck.
+    Maple Heights customers, **black-market warehouse access (L10)** with the
+    pistol and bat.
+  - L11–15: meth line (L12+), better mixer, employees (motel: 2), revolver
+    and shotgun, **first warehouse property (L15)**.
+  - L16–24: Ironworks turf, more dealer slots, van/sedan, Lyle tier 2, SMG,
+    body armor, **advanced warehouse (L25)**.
+  - L24–35: cocaine line, Crestview, sports car, box truck, rifle.
   - L35–45: **Industrial HQ**, max slots, final missions.
 
 ## 18. Properties
@@ -395,19 +419,49 @@ Vehicles: **Rustbucket** starter hatch, pickup, van, sedan, sports coupe, box
 truck. Bought at the car lot. Owned vehicles are shared by the org and keep
 their parking spot in the save.
 
+## 21b. Weapons and combat
+
+- **Where:** guns, ammo and body armor are sold only at the **black-market
+  warehouse** (Sully), card or cash. They unlock by level (§17).
+- **Weapons:** fists, baseball bat, knife (melee), pistol, revolver, pump
+  shotgun, SMG, rifle. Each has damage, fire rate, magazine size, reload
+  time, spread and range. Ammo is bought per weapon type and lives in the
+  inventory.
+- **Feel:** hip-fire plus right-click aim-down-sights in first person,
+  over-the-shoulder aim in third person, recoil kick, muzzle flash, tracer,
+  impact puffs, hit markers, procedural gun sounds. Stylized and gore-free:
+  NPCs flinch, stagger, and get knocked down.
+- **Health and armor:** players have 100 HP and up to 100 armor. HP regenerates
+  slowly out of combat. Healing items come from Pump N' Go.
+- **Downed (multiplayer):** a player at 0 HP is downed for 30 s and a teammate
+  can revive them by holding E. Otherwise they respawn at the hospital
+  (Downtown), losing the product they carried and 10 % of their cash.
+  Friendly fire is **off** by default (host setting).
+- **Consequences:** a gunshot heard by police sets wanted level 2 at once.
+  Hitting a civilian or officer sets it to 3. Armed police respond with
+  return fire at level 3. Killing pedestrians brings heavy police heat and a
+  relationship hit with customers in that district.
+- **Who fights back:** police (level 3), Vultures thugs (ambushes, turf
+  missions), and the late-game Saints of Ironworks crew. Customers and
+  pedestrians flee from gunfire.
+- **Networking:** the shooter's client sends "fired" (origin, direction,
+  weapon). The host does the hit test against its world state and broadcasts
+  hits. With trusted friends this is simple and fair enough.
+
 ## 22. Police and heat
 
 - Foot officers on patrol routes and patrol cars. More of them downtown and at
   night after the curfew event.
 - **Suspicion** rises when: a deal is seen near an officer, someone is running
-  around at curfew, someone is seen fighting, a car hits pedestrians. Officers
+  around at curfew, someone is seen fighting or carrying a drawn gun, a car hits
+  pedestrians. Gunfire raises the wanted level directly (§21b). Officers
   may start a **body search** if the player carries product: a timed search UI.
   Fleeing raises heat.
 - **Wanted 0–3:** 1 = watched/questioned, 2 = aggressive pursuit by foot and
   car, 3 = roadblocks and many units. Breaking line of sight for a while
   lowers it.
-- **Arrest:** carried product is confiscated, a fine is taken from cash (then
-  the card), the player respawns at the police station, plus a 1-hour "lying
+- **Arrest:** carried product and guns are confiscated, a fine is taken from
+  cash (then the card), the player respawns at the police station, plus a 1-hour "lying
   low" penalty (customers won't order from that player).
 - Police AI: patrol → investigate → chase → search → give up, using the
   navigation graph and road splines.
@@ -416,13 +470,13 @@ their parking spot in the save.
 
 The Vultures have turf zones on the map. Selling in their turf raises
 **Vulture heat**. Events: warnings, a dealer robbery, a "tax" demand
-(pay or refuse), and a thug ambush (fistfight or escape). Story missions move
+(pay or refuse), and a thug ambush (fight with melee or guns, or escape). Story missions move
 the conflict forward and eventually free each turf. Later: one more crew
 (**the Saints of Ironworks**, a dock-worker gang) for late-game variety.
 
 ## 24. HUD and audio
 
-HUD: cash, card balance, health, clock and day, current objective, interaction
+HUD: cash, card balance, health and armor, ammo (when armed), clock and day, current objective, interaction
 prompts, level and XP bar, hotbar, wanted stars, notifications, crosshair.
 Menus: pause (settings: graphics quality, mouse sensitivity, volumes,
 FOV, keybind list, save/export/import, quit).
@@ -444,25 +498,28 @@ stage = playable build at the Pages link plus a short "what's new" note.
    day/night, RV interior, interaction system, inventory/hotbar, phone shell
    (Messages, Map, Settings), opening cinematic, tutorial missions 1–3,
    save/load/export.
-2. **Core gameplay:** Pump N' Go interior and Gus, buying (cash/card),
-   weed growing, packaging, mixing station and recipe book, money system,
-   Bank app.
+2. **Core gameplay:** Pump N' Go interior and Gus, hardware store, buying
+   (cash/card), weed seeds from Uncle Dez's stash, planters and weed growing,
+   packaging, mixing station and recipe book, money system, Bank app.
 3. **Customers:** NPC pedestrians with schedules, free samples, preferences,
    contacts, orders, handoffs, haggling, relationships, referrals.
 4. **Progression:** XP, levels, ranks, level-up screen, unlock table, mission
-   system with missions 4–9, Mari (weed supplier), motel.
+   system with missions 4–9, Mari (weed seed supplier, ordering by phone and
+   pickup), motel.
 5. **Business expansion:** dealers (physical, leveling, app), employees,
    Keystone Realty, Riverside Warehouse, build mode, Maple Heights.
-6. **Advanced lines:** Lyle and the meth line, Celeste and the cocaine line,
-   advanced warehouse, HQ, Crestview, equipment tiers.
-7. **Open world:** vehicles and car lot, traffic, police and heat, the
-   Vultures and turf, side missions, Ironworks and the docks.
+6. **Advanced lines:** black-market warehouse and Sully (machines, Acid,
+   Red Phosphorus), Lyle (Pills) and the meth line, Celeste (coca seeds) and
+   the cocaine line, advanced warehouse, HQ, Crestview, equipment tiers.
+7. **Open world and combat:** vehicles and car lot, traffic, weapons and
+   combat (guns sold at the black-market warehouse), downed/revive, police and
+   heat, the Vultures and turf, side missions, Ironworks and the docks.
 8. **Polish:** cinematics, weather, more animation, audio pass, performance,
    balancing, bug fixing, story missions 15–20.
 
 ## 26. Testing
 
-- **Vitest unit tests** for pure logic: mixing rules, pricing, sample scoring,
+- **Vitest unit tests** for pure logic: mixing rules, pricing, sample scoring, weapon damage and wanted-level rules,
   XP curve and unlocks, economy transactions, save serialization and migration,
   network message validation.
 - **Playwright smoke tests** (headless Chromium): load the game, complete the
@@ -488,6 +545,14 @@ stage = playable build at the Pages link plus a short "what's new" note.
 - Card vs. cash split: sales pay cash to whoever made the deal; cash goes onto
   the shared card at an ATM. Properties and vehicles are card-only.
 - 1 in-game hour = 1 real minute. Everyone must sleep to skip the night.
-- Melee only, no guns.
+- The gun shop and machine shop are one place: the **black-market warehouse**
+  in Ironworks, run by **Sully**, open from **L10**. It's a separate shop,
+  not the warehouses you buy as properties.
+- **Acid and Red Phosphorus** are sold at the black-market warehouse.
+  **Pills** come only from Lyle.
+- Cocaine: coca plants grow in the **same planters** as weed, then go through
+  black-market machines (Leaf Dryer → Extractor → Brick Press).
+- Combat: friendly fire off by default, downed teammates can be revived,
+  no gore.
 - Product unlock levels: meth ~L12, cocaine ~L24 (plus mission requirements).
 - Host leaving ends the session for everyone (the save stays with the host).
