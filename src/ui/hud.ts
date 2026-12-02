@@ -108,7 +108,7 @@ export class Hud {
     const obj = currentObjective(s);
     this.objBox.style.display = obj ? '' : 'none';
     if (obj) {
-      this.set('objT', this.objTitle, obj.title);
+      this.set('objT', this.objTitle, obj.mission.title);
       this.set('objX', this.objText, obj.text);
     }
     this.set('prompt', this.prompt, look ? `E — ${look}` : '');

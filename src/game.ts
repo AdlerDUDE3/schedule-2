@@ -12,6 +12,7 @@ import { PlayerController } from './player/controller';
 import { Input } from './player/input';
 import { PostFx } from './render/post';
 import { fitToWindow } from './render/renderer';
+import { DialogUi } from './ui/dialog';
 import { Hud } from './ui/hud';
 import { InventoryUi } from './ui/inventoryUi';
 import { Phone, type PhoneApp } from './ui/phone';
@@ -34,12 +35,11 @@ export class Game {
   readonly toasts: Toasts;
   readonly interactor: Interactor;
   readonly phone: Phone;
+  readonly dialog: DialogUi;
   readonly settingsPanel: SettingsPanel;
   settings: Settings = loadSettings();
   /** Plays a sound effect by id (wired to the audio module by the app). */
   onSound: (id: string) => void = () => undefined;
-  /** Opens a dialog by id (wired to the dialog UI). */
-  onDialog: (id: string) => void = () => undefined;
   /** Extra per-frame hooks (phone, dialog, pause screens). */
   readonly frameHooks: ((dt: number) => void)[] = [];
   /** Extra "is a menu open" checks that freeze movement. */
@@ -98,6 +98,8 @@ export class Game {
     });
     this.phone.onBuzz = () => this.onSound('buzz');
     this.phone.onOpenChange = (open) => (open ? this.pauseControls() : this.resumeControls());
+    this.dialog = new DialogUi(this.root, (i) => void this.submit(i));
+    this.dialog.onClose = () => this.resumeControls();
     this.fade = document.createElement('div');
     this.fade.className = 'fade';
     this.root.appendChild(this.fade);
@@ -142,7 +144,7 @@ export class Game {
       me: this.me,
       submit: (i) => this.submit(i),
       openContainer: (id, title) => this.openInventory({ id, title }),
-      openDialog: (id) => this.onDialog(id),
+      openDialog: (id) => this.openDialog(id),
       teleport: (p, yaw) => this.teleport(p, yaw),
       openPhone: (app) => this.openPhone(app as PhoneApp | undefined),
       toast: (t) => this.toasts.show(t),
@@ -169,7 +171,14 @@ export class Game {
   }
 
   menuOpen(): boolean {
-    return this.inventory.isOpen() || this.phone.isOpen() || this.blockers.some((b) => b());
+    return this.inventory.isOpen() || this.phone.isOpen() || this.dialog.isOpen() || this.blockers.some((b) => b());
+  }
+
+  openDialog(id: string): void {
+    if (this.inventory.isOpen()) this.inventory.close();
+    if (this.phone.isOpen()) this.phone.close();
+    this.dialog.open(id);
+    this.pauseControls();
   }
 
   /** Toggles the phone (only once the player has picked it up). */
@@ -225,7 +234,7 @@ export class Game {
   private handleFx(fx: ClientEffect): void {
     if (fx.kind === 'toast') this.toasts.show(fx.text);
     else if (fx.kind === 'sound') this.onSound(fx.id);
-    else if (fx.kind === 'dialog') this.onDialog(fx.id);
+    else if (fx.kind === 'dialog') this.openDialog(fx.id);
   }
 
   private frame(dt: number): void {
@@ -252,8 +261,9 @@ export class Game {
       if (inp.consumePressed('Escape')) {
         if (this.inventory.isOpen()) this.inventory.close();
         else if (this.phone.isOpen()) this.phone.close();
+        else if (this.dialog.isOpen()) this.dialog.close();
       }
-      for (let i = 0; i < 9; i++) if (inp.consumePressed(`Digit${i + 1}`)) this.hud.selected = i;
+      for (let i = 0; i < 9; i++) if (inp.consumePressed(`Digit${i + 1}`) && !this.menuOpen()) this.hud.selected = i;
     }
 
     fitToWindow(this.renderer, this.world.camera);
@@ -277,11 +287,14 @@ export class Game {
     else s.time = advanceTime(s.time, dt); // smooth clock between host snapshots
     const phone = this.world.city.anchors.rv_phone;
     if (phone) phone.visible = !s.org.flags.has_phone;
+    const card = this.world.city.anchors.voss_card;
+    if (card) card.visible = !!s.org.flags.voss_card;
     const conn = this.connected();
     this.world.remotes.sync(s.players, this.session.poses, this.me, conn);
     this.updateAvatar(dt);
     this.world.tick(s.time, new THREE.Vector3(...this.ctl.pos), dt);
     this.phone.update(dt);
+    this.dialog.update(dt);
     for (const h of this.frameHooks) h(dt);
 
     this.hud.update(s, this.me, prompt, this.area, conn.length);
@@ -339,6 +352,7 @@ export class Game {
     this.hud.dispose();
     this.inventory.dispose();
     this.phone.dispose();
+    this.dialog.dispose();
     this.toasts.dispose();
     this.post.dispose();
     this.avatar?.dispose();

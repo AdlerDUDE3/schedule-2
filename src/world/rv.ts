@@ -253,6 +253,43 @@ export function buildRV(bt: Batcher, col: CollisionWorld, layout: Layout): Built
   phone.name = 'rv_phone';
   group.add(phone);
   anchors.rv_phone = phone;
+  // Detective Voss's business card, left on the table (shown once the story flag is set)
+  const cardCanvas = document.createElement('canvas');
+  cardCanvas.width = 256;
+  cardCanvas.height = 144;
+  const cg = cardCanvas.getContext('2d');
+  if (cg) {
+    cg.fillStyle = '#f4f1e8';
+    cg.fillRect(0, 0, 256, 144);
+    cg.fillStyle = '#1f3f6b';
+    cg.fillRect(0, 0, 256, 18);
+    cg.beginPath();
+    cg.arc(40, 74, 22, 0, Math.PI * 2);
+    cg.fill();
+    cg.fillStyle = '#d9b44a';
+    cg.font = 'bold 20px serif';
+    cg.textAlign = 'center';
+    cg.fillText('★', 40, 81);
+    cg.textAlign = 'left';
+    cg.fillStyle = '#1b1b1b';
+    cg.font = 'bold 22px Georgia, serif';
+    cg.fillText('Det. Harlan Voss', 74, 64);
+    cg.font = '15px Georgia, serif';
+    cg.fillText('Blackwater Bay P.D.', 74, 86);
+    cg.font = '13px Georgia, serif';
+    cg.fillStyle = '#555';
+    cg.fillText('Narcotics Division', 74, 106);
+  }
+  const cardTex = new THREE.CanvasTexture(cardCanvas);
+  cardTex.colorSpace = THREE.SRGBColorSpace;
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.05), new THREE.MeshStandardMaterial({ map: cardTex, roughness: 0.8 }));
+  card.rotation.x = -Math.PI / 2;
+  card.rotation.z = -0.35;
+  card.position.set(cx + ihw - 0.46, 0.768, cz + dinZ - 0.24);
+  card.name = 'voss_card';
+  card.visible = false;
+  group.add(card);
+  anchors.voss_card = card;
   // mug and a magazine
   bt.add(new THREE.CylinderGeometry(0.04, 0.04, 0.09, 10), 'paint', '#c8433a', new THREE.Matrix4().makeTranslation(ihw - 0.2, 0.81, dinZ + 0.2).premultiply(im));
   bt.box(0.22, 0.01, 0.28, ihw - 0.38, 0.77, dinZ + 0.15, 'paint', '#e3c94b', im, 0.3);

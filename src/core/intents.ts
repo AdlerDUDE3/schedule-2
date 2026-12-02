@@ -74,9 +74,14 @@ export function applyIntent(s: WorldState, playerId: string, intent: Intent, opt
       if (full) effects.push({ to: playerId, fx: { kind: 'toast', text: 'Your pockets are full' } });
       return withSignal(s, { type: 'inventoryChanged' }, ok(effects));
     }
-    case 'interact':
+    case 'interact': {
       if (intent.target === 'rv_phone') s.org.flags.has_phone = true;
-      return withSignal(s, { type: 'interact', target: intent.target }, ok());
+      const effects: IntentResult['effects'] = [];
+      if (intent.target === 'payphone' && s.org.missions.active.includes('m3')) {
+        for (const id of Object.keys(s.players)) if (id !== playerId) effects.push({ to: id, fx: { kind: 'toast', text: `${player.name} is on the phone with Uncle Dez` } });
+      }
+      return withSignal(s, { type: 'interact', target: intent.target }, ok(effects));
+    }
     case 'enterArea':
       player.area = intent.area;
       return withSignal(s, { type: 'enterArea', area: intent.area }, ok());

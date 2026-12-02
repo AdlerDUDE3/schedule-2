@@ -1,4 +1,5 @@
 import type { Appearance } from '../character/appearance';
+import { DEZ_1 } from '../data/missions';
 import type { GameTime } from './clock';
 import { addItem, createInventory, PLAYER_INV_SIZE, type Inventory } from './inventory';
 
@@ -79,8 +80,8 @@ export function createNewWorld(seed: number): WorldState {
       cardBalance: START_CARD,
       xp: 0,
       flags: {},
-      missions: { active: [], completed: [], objectiveIndex: {} },
-      messages: [],
+      missions: { active: ['m1'], completed: [], objectiveIndex: { m1: 0 } },
+      messages: [{ ...DEZ_1, day: 1, minutes: 1110 }],
     },
     players: {},
     containers: {

@@ -55,6 +55,7 @@ export function stage1Interactables(anchors: Record<string, THREE.Object3D>, lay
       return;
     }
     ctx.sound('payphone_ring');
+    void ctx.submit({ k: 'interact', target: 'payphone' });
     ctx.openDialog('dez_call_1');
   });
   add('pumpngo_door', 'pumpngo.door', 1.0, () => "Pump N' Go — Closed", (ctx) => ctx.toast("CLOSED — restocking. Back soon! — Gus"));
