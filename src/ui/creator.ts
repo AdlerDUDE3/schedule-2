@@ -19,17 +19,29 @@ export function runCreator(renderer: THREE.WebGLRenderer, ui: HTMLElement, initi
   return new Promise((resolve) => {
     let a = validateAppearance(initial ?? randomAppearance(Math.random));
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#1c1a22');
-    scene.fog = new THREE.Fog('#1c1a22', 6, 14);
+    // warm dusk backdrop, like the evening you arrive at Pinecrest
+    const bg = document.createElement('canvas');
+    bg.width = 4;
+    bg.height = 256;
+    const bgc = bg.getContext('2d')!;
+    const grd = bgc.createLinearGradient(0, 0, 0, 256);
+    grd.addColorStop(0, '#2c3556');
+    grd.addColorStop(0.55, '#7a5a78');
+    grd.addColorStop(1, '#e39a64');
+    bgc.fillStyle = grd;
+    bgc.fillRect(0, 0, 4, 256);
+    const bgTex = new THREE.CanvasTexture(bg);
+    bgTex.colorSpace = THREE.SRGBColorSpace;
+    scene.background = bgTex;
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
-    const hemi = new THREE.HemisphereLight('#ffe9cc', '#2a2440', 1.6);
-    const key = new THREE.DirectionalLight('#ffd7a0', 2.2);
+    const hemi = new THREE.HemisphereLight('#ffeedd', '#5a4638', 2.1);
+    const key = new THREE.DirectionalLight('#ffd9a8', 3.0);
     key.position.set(2, 4, 3);
     key.castShadow = true;
-    const rim = new THREE.DirectionalLight('#8fb0ff', 1.2);
+    const rim = new THREE.DirectionalLight('#9fc0ff', 1.8);
     rim.position.set(-3, 2, -3);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(1.4, 32), new THREE.MeshStandardMaterial({ color: '#2d2a35', roughness: 1 }));
-    floor.rotation.x = -Math.PI / 2;
+    const floor = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.45, 0.08, 48), new THREE.MeshStandardMaterial({ color: '#8a6a4a', roughness: 0.9 }));
+    floor.position.y = -0.04;
     floor.receiveShadow = true;
     scene.add(hemi, key, rim, floor);
     let rig: CharacterRig | null = null;

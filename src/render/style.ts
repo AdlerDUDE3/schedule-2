@@ -82,3 +82,23 @@ export function shade(hex: string, k: number): string {
   c.multiplyScalar(k);
   return `#${c.getHexString()}`;
 }
+
+/**
+ * Adds a soft rim light (fresnel) to a standard material — gives characters and props
+ * the gently glowing silhouette of the painted art style.
+ */
+export function addRim<T extends THREE.MeshStandardMaterial>(mat: T, strength = 0.3): T {
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `{
+        float rimK = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+        rimK = pow(rimK, 2.6) * ${strength.toFixed(3)};
+        outgoingLight += diffuseColor.rgb * rimK + vec3(rimK * 0.12);
+      }
+      #include <opaque_fragment>`,
+    );
+  };
+  mat.customProgramCacheKey = () => `rim${strength}`;
+  return mat;
+}

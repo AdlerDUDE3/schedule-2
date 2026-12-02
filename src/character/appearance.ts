@@ -68,7 +68,7 @@ export const OPTION_LABELS: Record<NumericKey, string[] | null> = {
   glasses: ['None', 'Round', 'Square', 'Shades'],
 };
 
-export const SKIN_TONES = ['#fde3cf', '#f6cfae', '#eebf94', '#e0a87c', '#c98e62', '#b07850', '#966040', '#7c4c32', '#633a26', '#4c2c1e', '#f1c7a8', '#d7a07a'];
+export const SKIN_TONES = ['#fde3cf', '#f6cfae', '#eebf94', '#e0a87c', '#c98e62', '#b07850', '#966040', '#84533a', '#6e432e', '#5a3626', '#f1c7a8', '#d7a07a'];
 export const HAIR_COLORS = ['#141210', '#3b2516', '#6b4325', '#9a6a3a', '#d3a458', '#efd68f', '#b8482c', '#8f8f8f', '#e9e4da', '#3a5fd1', '#d9468e', '#3dbb6d'];
 export const EYE_COLORS = ['#5b3a24', '#2f6fb8', '#3f8f4f', '#7a7f87', '#9a6a3a', '#5a3fa0', '#1d1d1d', '#c08a2e'];
 export const COLORS = ['#e7e2d6', '#2b2b2e', '#c8342f', '#e48a2e', '#3f8f4f', '#2f6fb8', '#6b3fa0', '#e3c94b', '#7a5236', '#5f6b75', '#2a3b5a', '#d97aa6'];

@@ -12,3 +12,8 @@ export type Signal =
 export function advanceMissions(_s: WorldState, _sig: Signal): ClientEffect[] {
   return [];
 }
+
+/** The objective shown on the HUD and the map marker. Implemented in Task 11. */
+export function currentObjective(_s: WorldState): { title: string; text: string; marker?: [number, number] } | null {
+  return null;
+}
