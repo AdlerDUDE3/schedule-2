@@ -185,6 +185,25 @@ glasses (3 + none). There's a rotating preview, a Randomize button, and
 Save/Continue. Appearance is saved locally and sent to the host on join.
 Clothing shops later sell more styles.
 
+### 10b. Art direction (owner request: one consistent style for everything)
+
+The owner wants the general feel of Schedule I's screenshots, applied to every
+object so it all fits. **We keep the feel, not that game's character designs.**
+
+- **Characters:** slim cartoon proportions, smooth rounded shapes (capsules and
+  lathed forms, no boxes), plain solid-color clothing, modeled hair in any
+  color including bright ones. **Original heads:** rounded with soft cheeks and
+  visible ears (not tall bald domes). **Original faces:** drawn-on 2D features
+  with big round eyes, colored irises, bold brows and simple expressive mouths
+  (not heavy-lidded half-closed eyes).
+- **World:** the same flat-color, lightly painted look everywhere: chunky
+  houses with clapboard siding and white trim, layered stylized pines, simple
+  rounded cars and props, warm sun, soft fog, gentle shadows.
+- **One shared palette and material module** (`src/render/style.ts`) used by
+  characters, buildings, props, vehicles and interiors. Smooth-shaded
+  `MeshLambertMaterial`/`MeshStandardMaterial` with high roughness, subtle
+  canvas-noise textures, no photoreal textures.
+
 ## 11. World: Blackwater Bay
 
 An original map of roughly 700 m × 700 m, built from modular code-generated
