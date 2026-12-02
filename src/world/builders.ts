@@ -225,6 +225,8 @@ function windowsRow(bt: Batcher, m: THREE.Matrix4, id: string, length: number, y
     bt.box(size[0] + 0.24, size[1] + 0.24, 0.08, x, y, zFace + nz * 0.04, 'paint', trim, m);
     bt.box(size[0], size[1], 0.06, x, y, zFace + nz * 0.08, lit ? 'glassLit' : 'glassDark', lit ? '#8a9bb0' : PALETTE.glass, m);
     bt.box(0.06, size[1], 0.07, x, y, zFace + nz * 0.1, 'paint', trim, m);
+    bt.box(size[0], 0.06, 0.07, x, y, zFace + nz * 0.1, 'paint', trim, m);
+    bt.box(size[0] + 0.4, 0.08, 0.18, x, y - size[1] / 2 - 0.13, zFace + nz * 0.09, 'paint', trim, m);
   }
 }
 
@@ -237,6 +239,7 @@ function windowsSide(bt: Batcher, m: THREE.Matrix4, id: string, length: number, 
     const lit = hash(`${id}:s${i}:${y}:${nx}`) > 0.5;
     bt.box(0.08, 1.54, 1.34, xFace + nx * 0.04, y, z, 'paint', trim, m);
     bt.box(0.06, 1.3, 1.1, xFace + nx * 0.08, y, z, lit ? 'glassLit' : 'glassDark', lit ? '#8a9bb0' : PALETTE.glass, m);
+    bt.box(0.18, 0.08, 1.5, xFace + nx * 0.09, y - 0.78, z, 'paint', trim, m);
   }
 }
 
@@ -296,6 +299,39 @@ export function buildBuilding(bt: Batcher, col: CollisionWorld, b: BuildingDef):
       }
       addLocalCollider(col, m, 3.2, 0.3, 1.6, 0, 0.15, hd + 0.8);
       anchors.door = at(0, 0, hd + 1.2);
+      // shutters beside the front windows
+      const shutter = ['#2f4a3a', '#2a3550', '#3a2a24', '#f1ede4', '#7a2f2a'][Math.floor(hash(b.id + 'sh') * 5)]!;
+      for (let f = 0; f < b.floors; f++) {
+        const y = 0.3 + f * floorH + 1.6;
+        const count = Math.max(1, Math.floor((b.w - 1) / 3));
+        for (let i = 0; i < count; i++) {
+          const x = -((count - 1) * 3) / 2 + i * 3;
+          if (f === 0 && Math.abs(x) < 1.2) continue;
+          for (const sx of [-1, 1]) {
+            bt.box(0.42, 1.5, 0.06, x + sx * 0.88, y, hd + 0.06, 'paint', shutter, m);
+            for (let k = 0; k < 5; k++) bt.box(0.36, 0.03, 0.03, x + sx * 0.88, y - 0.6 + k * 0.3, hd + 0.1, 'paint', shade(shutter, 0.8), m);
+          }
+        }
+      }
+      // chimney
+      if (b.style === 'house' && hash(b.id + 'ch') > 0.35) {
+        bt.box(0.9, 2.6, 0.9, hw * 0.45, H + 1.4, -hd * 0.25, 'brick', '#9a5040', m);
+        bt.box(1.05, 0.15, 1.05, hw * 0.45, H + 2.75, -hd * 0.25, 'paint', PALETTE.concrete, m);
+      }
+      // gutters along the eaves + downspouts at the corners
+      for (const sz of [-1, 1]) {
+        bt.box(b.w + 1, 0.12, 0.14, 0, H + 0.34, sz * (hd + 0.62), 'paint', trim, m);
+        for (const sx of [-1, 1]) bt.box(0.1, H + 0.1, 0.1, sx * (hw + 0.38), (H + 0.3) / 2, sz * (hd + 0.55), 'paint', trim, m);
+      }
+      // porch: steps, railings, light, house number
+      bt.box(1.4, 0.15, 0.4, 0, 0.075, hd + 1.8, 'wood', PALETTE.woodDark, m);
+      for (const sx of [-1, 1]) {
+        bt.box(0.06, 0.9, 1.4, sx * 1.55, 0.75, hd + 0.85, 'paint', trim, m);
+        bt.box(0.06, 0.06, 1.5, sx * 1.55, 1.2, hd + 0.85, 'paint', trim, m);
+        for (let k = 0; k < 5; k++) bt.box(0.04, 0.85, 0.04, sx * 1.55, 0.72, hd + 0.25 + k * 0.3, 'paint', trim, m);
+      }
+      bt.box(0.16, 0.24, 0.12, 0.95, 2.3, hd + 0.12, 'glow', '#ffe6b0', m);
+      bt.box(0.36, 0.2, 0.03, -0.95, 2.2, hd + 0.11, 'paint', '#2a2a2e', m);
       // mailbox
       bt.box(0.1, 1.1, 0.1, 2.6, 0.55, hd + 3.2, 'wood', PALETTE.woodDark, m);
       bt.box(0.3, 0.3, 0.5, 2.6, 1.2, hd + 3.2, 'paint', '#3b4a5c', m);
@@ -322,6 +358,11 @@ export function buildBuilding(bt: Batcher, col: CollisionWorld, b: BuildingDef):
         const am = new THREE.Matrix4().makeRotationX(0.35).setPosition(0, 3.45, hd + 0.75).premultiply(m);
         bt.add(unitBox(b.w - 1, 0.12, 1.7), 'paint', awn, am);
         if (b.sign) signAt(b.sign, '#f4ead2', '#2a2320', Math.min(b.w - 1.5, 8), 1.1, 0, H - 0.2, hd + 0.08);
+        if (b.id !== 'tires') signAt('OPEN', '#140c14', '#ff5a4f', 0.9, 0.36, -b.w / 2 + 2.2, 2.2, hd + 0.13, true);
+        // posters + downspouts
+        const posters = ['#e3c94b', '#2f6fb8', '#c8433a', '#f1ede4'];
+        for (let i = 0; i < 2; i++) bt.box(0.6, 0.8, 0.02, hw - 0.55, 1.6 + i * 0.95, hd + 0.02, 'paint', posters[Math.floor(hash(b.id + i) * 4)]!, m);
+        for (const sx of [-1, 1]) bt.box(0.12, H, 0.12, sx * (hw - 0.1), H / 2 + 0.3, hd + 0.08, 'paint', PALETTE.metalDark, m);
         for (let f = 1; f < b.floors; f++) windowsRow(bt, m, b.id, b.w - 1, 0.3 + f * floorH + 1.6, hd, 1, 2.6, false, trim);
         windowsSide(bt, m, b.id, b.d - 2, 2.0, hw, 1, 3.5, trim);
         anchors.door = at(0, 0, hd + 1.2);

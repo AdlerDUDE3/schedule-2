@@ -4,6 +4,7 @@ import { PALETTE, shade } from '../render/style';
 import { glowTex, grassTex } from '../render/textures';
 import { addLocalCollider, Batcher, buildBuilding, makeSign, setWindowGlow, unitBox } from './builders';
 import type { Layout } from './layout';
+import { addCar, buildFoliage, intersectionSigns, streetClutter } from './props';
 import { buildRV } from './rv';
 
 export interface City {
@@ -298,16 +299,16 @@ export function buildCity(layout: Layout, quality: 'low' | 'medium' | 'high' = '
     [44, 14, Math.PI / 2],
     [-142, 12, 0],
   ];
+  const kinds = ['sedan', 'pickup', 'hatch'] as const;
   parked.forEach(([x, z, rot], i) => {
     const m = new THREE.Matrix4().makeRotationY(rot + (r() - 0.5) * 0.1).setPosition(x, 0, z);
-    const c = carColors[i % carColors.length]!;
-    bt.add(unitBox(1.9, 0.8, 4.2), 'paint', c, new THREE.Matrix4().makeTranslation(0, 0.75, 0).premultiply(m));
-    bt.add(unitBox(1.7, 0.7, 2.3), 'paint', c, new THREE.Matrix4().makeTranslation(0, 1.45, -0.2).premultiply(m));
-    bt.add(unitBox(1.72, 0.5, 2.1), 'glassDark', PALETTE.glass, new THREE.Matrix4().makeTranslation(0, 1.45, -0.2).premultiply(m));
-    bt.add(unitBox(1.6, 0.18, 0.1), 'glow', '#fff1c4', new THREE.Matrix4().makeTranslation(0, 0.8, 2.11).premultiply(m));
-    for (const wx of [-0.92, 0.92]) for (const wz of [-1.35, 1.35]) bt.add(new THREE.CylinderGeometry(0.36, 0.36, 0.24, 12), 'paint', '#1d1d20', new THREE.Matrix4().makeRotationZ(Math.PI / 2).setPosition(wx, 0.36, wz).premultiply(m));
-    addLocalCollider(col, m, 1.9, 1.8, 4.2, 0, 0.9, 0);
+    addCar(bt, col, m, carColors[i % carColors.length]!, kinds[i % 3]!);
   });
+
+  // ---- detail: foliage, signs at the crossroads, street clutter ----
+  group.add(buildFoliage(layout, col, quality));
+  group.add(intersectionSigns(-10, 0));
+  streetClutter(bt, col, layout);
 
   // ---- street furniture ----
   const furniture: [number, number, 'can' | 'hydrant' | 'bench'][] = [

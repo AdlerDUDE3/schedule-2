@@ -9,6 +9,7 @@ import { fitToWindow } from '../render/renderer';
 import { loadSettings } from '../ui/settings';
 import { LAYOUT } from '../world/layout';
 import { createWorldScene } from './worldScene';
+import { PostFx } from '../render/post';
 
 /**
  * Developer walk-around of the world (`?view=world`). Query params: `at=x,z`, `yaw=rad`,
@@ -20,6 +21,7 @@ export function runDevWorld(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasEle
   const input = new Input(canvas);
   input.allowLock = true;
   const settings = loadSettings();
+  const post = new PostFx(renderer, world.scene, world.camera, (q.get('q') as 'low' | 'medium' | 'high' | null) ?? loadSettings().quality);
   const ctl = new PlayerController(world.camera, world.city.collision, input, () => settings);
   const at = (q.get('at') ?? '').split(',').map(Number);
   const spawn = LAYOUT.spawns.rvDoorOutside;
@@ -58,7 +60,7 @@ export function runDevWorld(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasEle
       world.remotes.sync(fake, poses, 'me');
     }
     world.tick(time, new THREE.Vector3(...ctl.pos), dt);
-    renderer.render(world.scene, world.camera);
+    post.render();
     input.endFrame();
     frames++;
     fpsT += dt;
@@ -68,7 +70,7 @@ export function runDevWorld(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasEle
       fpsT = 0;
     }
     overlay.textContent = `calls ${renderer.info.render.calls} · tris ${renderer.info.render.triangles} · fps ${fps} · ${ctl.pos.map((v) => v.toFixed(1)).join(',')}`;
-    (window as unknown as { __dev: unknown }).__dev = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, pos: ctl.pos };
+    (window as unknown as { __dev: unknown }).__dev = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, pos: ctl.pos, scene: world.scene };
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);

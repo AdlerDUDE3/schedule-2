@@ -110,7 +110,8 @@ function rng(seed: number): () => number {
   };
 }
 
-function blocked(x: number, z: number, margin: number): boolean {
+/** True where roads, buildings, lots, water or the kept-open clearings are (no scatter there). */
+export function blocked(x: number, z: number, margin: number): boolean {
   for (const r of roads) {
     const minX = Math.min(r.from[0], r.to[0]) - r.width / 2 - margin;
     const maxX = Math.max(r.from[0], r.to[0]) + r.width / 2 + margin;
