@@ -182,7 +182,7 @@ export function buildCity(layout: Layout, quality: 'low' | 'medium' | 'high' = '
   for (const b of layout.buildings) {
     const built = buildBuilding(bt, col, b);
     for (const s of built.signs) group.add(s);
-    for (const [k, v] of Object.entries(built.anchors)) anchor(`${b.id}.${k}`, v.x, v.y, v.z);
+    for (const [k, v] of Object.entries(built.anchors)) anchor(`${b.id}.${k}`, v.x, v.y + 1.2, v.z);
     // driveway / front path to the sidewalk for houses
     if (b.style === 'house') {
       const rot = ((b.rotY ?? 0) * Math.PI) / 180;
@@ -262,7 +262,10 @@ export function buildCity(layout: Layout, quality: 'low' | 'medium' | 'high' = '
   crate.rotation.y = 0.2;
   crate.name = 'crate_dez';
   group.add(crate);
-  anchors.crate_dez = crate;
+  const crateHit = new THREE.Object3D();
+  crateHit.position.y = 0.45;
+  crate.add(crateHit);
+  anchors.crate_dez = crateHit;
   col.addBox({ min: [cr[0] - 0.6, 0, cr[2] - 0.5], max: [cr[0] + 0.6, 0.7, cr[2] + 0.5] });
   // other (decorative) campers on the pads
   for (const [cx, cz, color] of [
@@ -415,12 +418,26 @@ export function buildCity(layout: Layout, quality: 'low' | 'medium' | 'high' = '
   group.add(trees);
 
   // ---- distant hills ----
-  for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * Math.PI * 2;
-    const dist = 330 + ro() * 60;
-    const h = 40 + ro() * 50;
-    bt.add(new THREE.ConeGeometry(90 + ro() * 50, h, 7), 'paint', shade('#5d8a63', 0.9 + ro() * 0.2), new THREE.Matrix4().makeTranslation(-130 + Math.cos(a) * dist, h / 2 - 6, Math.sin(a) * dist));
+  // an ellipse around the map, far enough to read as distance; hazy blue-green like far forest.
+  // Own mesh with a faint fill glow so backlit slopes never go black at dusk (fades at night).
+  const hb = new Batcher();
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2 + ro() * 0.15;
+    const k = 1 + ro() * 0.15;
+    const h = 45 + ro() * 55;
+    hb.add(new THREE.ConeGeometry(110 + ro() * 60, h, 14, 1), 'paint', shade('#6f9a8a', 0.92 + ro() * 0.16), new THREE.Matrix4().makeTranslation(-130 + Math.cos(a) * 400 * k, h / 2 - 8, Math.sin(a) * 300 * k));
   }
+  const hills = hb.build();
+  hills.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    o.castShadow = false;
+    o.receiveShadow = false;
+    const m = o.material as THREE.MeshStandardMaterial;
+    m.emissive.set('#58786e');
+    m.emissiveIntensity = 0.5;
+    night.push((n) => (m.emissiveIntensity = 0.5 * (1 - n) + 0.02));
+  });
+  group.add(hills);
 
   // ---- lamps (instanced) + bulbs + light pools ----
   const lampGeo = lampGeometry();

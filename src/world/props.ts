@@ -314,7 +314,7 @@ export function streetClutter(bt: Batcher, col: CollisionWorld, layout: Layout):
   for (let i = 0; i < 26; i++) {
     const x = -205 + r() * 280;
     const z = (r() - 0.5) * 7;
-    bt.box(1.2 + r() * 2.5, 0.006, 0.8 + r() * 1.4, x, 0.053, z, 'asphalt', '#c4c4ca', undefined, r() * 3);
+    bt.box(1.2 + r() * 2.5, 0.006, 0.8 + r() * 1.4, x, 0.053, z, 'asphalt', '#dedee2', undefined, r() * 3);
   }
   // oil stains + parking bumpers in the lots
   for (const lot of layout.lots) {
