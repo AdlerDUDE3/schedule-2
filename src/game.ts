@@ -14,7 +14,8 @@ import { PostFx } from './render/post';
 import { fitToWindow } from './render/renderer';
 import { Hud } from './ui/hud';
 import { InventoryUi } from './ui/inventoryUi';
-import { loadSettings, type Settings } from './ui/settings';
+import { Phone, type PhoneApp } from './ui/phone';
+import { loadSettings, SettingsPanel, type Settings } from './ui/settings';
 import { Toasts } from './ui/toast';
 import { areaAt, LAYOUT } from './world/layout';
 
@@ -32,13 +33,13 @@ export class Game {
   readonly inventory: InventoryUi;
   readonly toasts: Toasts;
   readonly interactor: Interactor;
+  readonly phone: Phone;
+  readonly settingsPanel: SettingsPanel;
   settings: Settings = loadSettings();
   /** Plays a sound effect by id (wired to the audio module by the app). */
   onSound: (id: string) => void = () => undefined;
   /** Opens a dialog by id (wired to the dialog UI). */
   onDialog: (id: string) => void = () => undefined;
-  /** Opens the phone (wired to the phone UI). */
-  onPhone: (app?: string) => void = () => undefined;
   /** Extra per-frame hooks (phone, dialog, pause screens). */
   readonly frameHooks: ((dt: number) => void)[] = [];
   /** Extra "is a menu open" checks that freeze movement. */
@@ -83,6 +84,20 @@ export class Game {
       submit: (i) => void this.submit(i),
       onClose: () => this.resumeControls(),
     });
+    this.settingsPanel = new SettingsPanel(this.settings);
+    this.settingsPanel.onChange((st) => {
+      this.settings = st;
+      this.post.setQuality(st.quality);
+    });
+    this.phone = new Phone(this.root, {
+      state: () => this.state,
+      me,
+      submit: (i) => void this.submit(i),
+      settings: this.settingsPanel,
+      poses: () => this.session.poses,
+    });
+    this.phone.onBuzz = () => this.onSound('buzz');
+    this.phone.onOpenChange = (open) => (open ? this.pauseControls() : this.resumeControls());
     this.fade = document.createElement('div');
     this.fade.className = 'fade';
     this.root.appendChild(this.fade);
@@ -129,7 +144,7 @@ export class Game {
       openContainer: (id, title) => this.openInventory({ id, title }),
       openDialog: (id) => this.onDialog(id),
       teleport: (p, yaw) => this.teleport(p, yaw),
-      openPhone: (app) => this.onPhone(app),
+      openPhone: (app) => this.openPhone(app as PhoneApp | undefined),
       toast: (t) => this.toasts.show(t),
       sound: (id) => this.onSound(id),
     };
@@ -154,7 +169,14 @@ export class Game {
   }
 
   menuOpen(): boolean {
-    return this.inventory.isOpen() || this.blockers.some((b) => b());
+    return this.inventory.isOpen() || this.phone.isOpen() || this.blockers.some((b) => b());
+  }
+
+  /** Toggles the phone (only once the player has picked it up). */
+  openPhone(app?: PhoneApp): void {
+    if (!this.state.org.flags.has_phone) return;
+    if (!this.phone.isOpen() && this.menuOpen()) return;
+    this.phone.toggle(app);
   }
 
   teleport(p: [number, number, number], yaw: number): void {
@@ -220,7 +242,17 @@ export class Game {
         if (this.inventory.isOpen()) this.inventory.close();
         else if (!this.menuOpen() && !asleep) this.openInventory();
       }
-      if (inp.consumePressed('Escape') && this.inventory.isOpen()) this.inventory.close();
+      const tab = inp.consumePressed('Tab');
+      const m = inp.consumePressed('KeyM');
+      if (!asleep && (tab || m)) {
+        if (!s.org.flags.has_phone) {
+          if (tab) this.toasts.show('Your phone is still on the table in the RV');
+        } else this.openPhone(m ? 'map' : undefined);
+      }
+      if (inp.consumePressed('Escape')) {
+        if (this.inventory.isOpen()) this.inventory.close();
+        else if (this.phone.isOpen()) this.phone.close();
+      }
       for (let i = 0; i < 9; i++) if (inp.consumePressed(`Digit${i + 1}`)) this.hud.selected = i;
     }
 
@@ -249,6 +281,7 @@ export class Game {
     this.world.remotes.sync(s.players, this.session.poses, this.me, conn);
     this.updateAvatar(dt);
     this.world.tick(s.time, new THREE.Vector3(...this.ctl.pos), dt);
+    this.phone.update(dt);
     for (const h of this.frameHooks) h(dt);
 
     this.hud.update(s, this.me, prompt, this.area, conn.length);
@@ -305,6 +338,7 @@ export class Game {
     this.input.dispose();
     this.hud.dispose();
     this.inventory.dispose();
+    this.phone.dispose();
     this.toasts.dispose();
     this.post.dispose();
     this.avatar?.dispose();
