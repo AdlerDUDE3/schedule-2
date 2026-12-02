@@ -1,7 +1,7 @@
 # Supply X — Design Document
 
 Date: 2026-12-02
-Status: Draft, awaiting owner approval
+Status: Approved by owner (2026-12-02)
 Game title: **Supply X**. Setting: the fictional city of **Blackwater Bay**.
 Source material: the owner's "Blackwater Bay" game design document (GDD), plus
 reference screenshots used only for general mood.
@@ -31,7 +31,8 @@ Multiplayer is co-op: **friends build one shared empire together**.
 - Everything listed in GDD §28 works in the final game: 3 product lines in a
   fixed unlock order, suppliers, free samples, mixing discovery, XP and ranks,
   dealers who physically walk the city, warehouses gated by level and money,
-  employees, vehicles, police, rivals, a story that ties it together, and saving.
+  employees, vehicles, police, a story that ties it together, and saving.
+  (Owner decision: **no rival gangs**. The GDD's Vultures are removed.)
 - Built in **stages**. Every stage ends with a playable build at a public
   link (GitHub Pages).
 
@@ -115,7 +116,7 @@ src/
   entities/            player, NPC, vehicle, police, dealer, employee
   ai/                  navigation graph, schedules, state machines
   systems/             economy, inventory, production, mixing, customers,
-                       suppliers, dealers, employees, police, rivals, missions,
+                       suppliers, dealers, employees, police, missions,
                        progression (XP/ranks), properties
   ui/                  HUD, phone + apps, menus, creator, dialogs (DOM/CSS)
   audio/               procedural SFX, ambience, music loops
@@ -196,14 +197,14 @@ mood (warm sunsets, sodium streetlights, neon at night).
 | **Southside** (poor) | Small houses, run-down apartments | **Starlite Motel**, corner customers, pawn shop, laundromat |
 | **Corner Strip** | Gas station, convenience store, parking lots | **Pump N' Go** (the GDD's Gas-Mart role), car lot |
 | **Downtown** | Taller buildings, heavy police | Bank, **Keystone Realty** (property office), restaurants, police HQ |
-| **Ironworks** (industrial) | Warehouses, factories, docks | **Black-market warehouse** (guns, machines, Acid, Red Phosphorus), warehouses for sale, Vultures HQ, docks |
+| **Ironworks** (industrial) | Warehouses, factories, docks | **Black-market warehouse** (guns, machines, Acid, Red Phosphorus), warehouses for sale, docks |
 | **Maple Heights** (residential) | Houses, apartments, park | Hardware store, clothing shop, park customers |
 | **Crestview** (wealthy, late unlock) | Large houses, luxury cars | Rich customers, HQ property, final story |
 
 - **Enterable:** the RV, Pump N' Go, the motel room and office, the hardware
   store, the clothing shop, Keystone Realty, the car lot office, the
   black-market warehouse, all owned
-  properties, supplier hideouts, Vultures HQ (story), and the police station
+  properties, supplier hideouts, and the police station
   lobby. Other buildings are façades.
 - Day/night cycle: **1 in-game hour = 1 real minute**. Players sleep in a bed
   to skip the night. In multiplayer, every player must be in a bed.
@@ -224,9 +225,14 @@ phone and a few supplies.
 segment covers unemployment and corruption. It pulls into Pinecrest RV Park,
 and the camera blends into first person. A phone buzz: a text from Uncle Dez.
 
-**Main conflict:** after the tutorial, the RV is vandalized and a note from
-**the Vultures** says to stay off their turf. A payphone call to Dez explains
-who they are and tells the player to stay small until they're strong.
+**Main conflict (no rival gangs):** the antagonist is the law. After the
+tutorial, the player comes back to find the RV searched and a business card
+on the table: **Detective Harlan Voss**, Blackwater Bay PD. Voss is the cop
+who helped put Uncle Dez away and he's watching the family name. A payphone
+call to Dez explains who Voss is and tells the player to stay small and
+careful until they're strong. Through the story Voss builds a case: stakeouts,
+informants, raids on properties, a task force. The final operation is about
+outsmarting him for good.
 
 **Cast (all original):**
 - **Uncle Dez:** in prison, calls from a payphone, dry humor, mentor.
@@ -242,9 +248,8 @@ who they are and tells the player to stay small until they're strong.
   runs the black-market warehouse in Ironworks. Sells guns, ammo, meth and
   cocaine machines, Acid and Red Phosphorus. Opens to the player at L10 after
   a referral (from Mari or a Trusted customer).
-- **The Vultures:** leader **Victor Crane**; enforcer **"Tiny" Boone**;
-  accountant **Lena Moss**; street boss **Hutch**. They have turf zones
-  (Southside, then Ironworks).
+- **Detective Harlan Voss:** patient, smug, always one step behind. Leaves
+  voicemails, shows up at deals, runs the anti-drug task force late game.
 - Comic relief: **Gus**, the Pump N' Go cashier with endless bad business
   advice; **Officer Pruitt**, an overzealous rookie cop.
 
@@ -254,9 +259,9 @@ who they are and tells the player to stay small until they're strong.
 8 A Place to Stay (motel) · 9 Building a Reputation · 10 The First Dealer ·
 11 Expanding the Business · 12 The Warehouse Opportunity (L15) ·
 13 A New Supplier (Lyle) · 14 The Next Chapter (meth unlock) ·
-15 The Vultures · 16 A Dangerous Deal · 17 New Territory (Ironworks turf) ·
-18 The Final Supplier (Celeste) · 19 Bigger Problems · 20 The Final Operation
-(the Vultures' fall, Crestview HQ).
+15 Detective Voss · 16 A Dangerous Deal · 17 New Territory (Ironworks
+customers) · 18 The Final Supplier (Celeste) · 19 Bigger Problems (the task
+force raids) · 20 The Final Operation (shake Voss for good, Crestview HQ).
 
 Side missions: special deliveries, helping NPCs, finding hidden stashes,
 dealer recruitment jobs, supplier errands.
@@ -362,7 +367,7 @@ Every app works.
     pistol and bat.
   - L11–15: meth line (L12+), better mixer, employees (motel: 2), revolver
     and shotgun, **first warehouse property (L15)**.
-  - L16–24: Ironworks turf, more dealer slots, van/sedan, Lyle tier 2, SMG,
+  - L16–24: Ironworks customers, more dealer slots, van/sedan, Lyle tier 2, SMG,
     body armor, **advanced warehouse (L25)**.
   - L24–35: cocaine line, Crestview, sports car, box truck, rifle.
   - L35–45: **Industrial HQ**, max slots, final missions.
@@ -396,7 +401,7 @@ a vehicle trunk. Multiple properties can be owned.
 - Dealer XP and ranks: Beginner → Amateur → Experienced → Professional →
   Expert. Higher ranks get more customers, higher prices, fewer screwups.
 - Risks: police may arrest a dealer who carries a lot of stock in a hot area,
-  and Vultures may rob dealers on their turf.
+  and street muggers may rob a dealer who carries a lot of cash at night.
 - Dealers app: list, location on the map, stock, cash held, sales stats,
   level, status, and buttons to reassign district or set the price.
 
@@ -441,8 +446,9 @@ their parking spot in the save.
   Hitting a civilian or officer sets it to 3. Armed police respond with
   return fire at level 3. Killing pedestrians brings heavy police heat and a
   relationship hit with customers in that district.
-- **Who fights back:** police (level 3), Vultures thugs (ambushes, turf
-  missions), and the late-game Saints of Ironworks crew. Customers and
+- **Who fights back:** police (level 3), the task force in story raids, and
+  random **street muggers** at night (they try to rob players and dealers;
+  no organized gangs). Customers and
   pedestrians flee from gunfire.
 - **Networking:** the shooter's client sends "fired" (origin, direction,
   weapon). The host does the hit test against its world state and broadcasts
@@ -466,13 +472,15 @@ their parking spot in the save.
 - Police AI: patrol → investigate → chase → search → give up, using the
   navigation graph and road splines.
 
-## 23. Rival organizations
+## 23. Detective Voss and the task force
 
-The Vultures have turf zones on the map. Selling in their turf raises
-**Vulture heat**. Events: warnings, a dealer robbery, a "tax" demand
-(pay or refuse), and a thug ambush (fight with melee or guns, or escape). Story missions move
-the conflict forward and eventually free each turf. Later: one more crew
-(**the Saints of Ironworks**, a dock-worker gang) for late-game variety.
+No rival gangs (owner decision). Pressure comes from the law instead:
+**Voss heat** rises with total sales volume, arrests of dealers, and
+wanted-level incidents. As it rises: Voss calls and leaves voicemails,
+undercover officers pose as potential customers (failing a sample check reveals
+them), stakeout cars park near busy properties, and at high heat the task force
+**raids** a property (players can defend it, hide stock, or lose some of it).
+Players lower Voss heat by laying low, moving operations, and story missions.
 
 ## 24. HUD and audio
 
@@ -513,7 +521,8 @@ stage = playable build at the Pages link plus a short "what's new" note.
    the cocaine line, advanced warehouse, HQ, Crestview, equipment tiers.
 7. **Open world and combat:** vehicles and car lot, traffic, weapons and
    combat (guns sold at the black-market warehouse), downed/revive, police and
-   heat, the Vultures and turf, side missions, Ironworks and the docks.
+   heat, Detective Voss story arc, street muggers, side missions, Ironworks
+   and the docks.
 8. **Polish:** cinematics, weather, more animation, audio pass, performance,
    balancing, bug fixing, story missions 15–20.
 
@@ -552,6 +561,8 @@ stage = playable build at the Pages link plus a short "what's new" note.
   **Pills** come only from Lyle.
 - Cocaine: coca plants grow in the **same planters** as weed, then go through
   black-market machines (Leaf Dryer → Extractor → Brick Press).
+- **No rival gangs.** Detective Voss and the police are the antagonists;
+  random street muggers give guns something to do between story missions.
 - Combat: friendly fire off by default, downed teammates can be revived,
   no gore.
 - Product unlock levels: meth ~L12, cocaine ~L24 (plus mission requirements).
