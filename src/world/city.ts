@@ -25,7 +25,7 @@ function rng(seed: number): () => number {
 }
 
 /** One merged, vertex-colored pine: trunk + four jagged layered cones. */
-function pineGeometry(): THREE.BufferGeometry {
+export function pineGeometry(): THREE.BufferGeometry {
   const bt = new Batcher();
   bt.add(new THREE.CylinderGeometry(0.18, 0.3, 2.4, 7), 'paint', PALETTE.trunk, new THREE.Matrix4().makeTranslation(0, 1.2, 0));
   const layers = [

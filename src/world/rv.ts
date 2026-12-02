@@ -19,24 +19,12 @@ const STRIPE_ORANGE = '#d9782f';
 const STRIPE_YELLOW = '#e8b23a';
 const RUST = PALETTE.rust;
 
-/** The player's retro camper: exterior at the pad, interior room at (1000, 0, 0). */
-export function buildRV(bt: Batcher, col: CollisionWorld, layout: Layout): BuiltRV {
-  const group = new THREE.Group();
-  group.name = 'rv';
-  const anchors: Record<string, THREE.Object3D> = {};
-  const anchor = (name: string, x: number, y: number, z: number): void => {
-    const o = new THREE.Object3D();
-    o.name = name;
-    o.position.set(x, y, z);
-    group.add(o);
-    anchors[name] = o;
-  };
+/** Dimensions of the camper body (local X = length, cab at -X; door side +Z). */
+export const RV_SIZE = { L: 7.4, W: 2.4 } as const;
 
-  // ------------------------------------------------------------ exterior
-  const [rx, , rz] = layout.places.rv!;
-  const m = new THREE.Matrix4().makeTranslation(rx, 0, rz);
-  const L = 7.4;
-  const W = 2.4;
+/** The camper's body, wheels and trim, placed by `m` (no colliders, no camp props). */
+export function buildRvBody(bt: Batcher, m: THREE.Matrix4): void {
+  const { L, W } = RV_SIZE;
   const hl = L / 2;
   const hw = W / 2;
   // chassis + skirt
@@ -118,6 +106,30 @@ export function buildRV(bt: Batcher, col: CollisionWorld, layout: Layout): Built
   for (let i = 0; i < 6; i++) bt.box(0.05, 0.04, 0.44, hl + 0.08, 0.9 + i * 0.38, 0.4, 'paint', PALETTE.metal, m);
   for (const s of [-1, 1]) bt.box(0.05, 0.3, 0.16, hl + 0.03, 1.0, s * (hw - 0.15), 'glow', '#ff4a3a', m);
   for (const s of [-0.75, -0.35]) bt.add(new THREE.CylinderGeometry(0.17, 0.17, 0.6, 10), 'paint', '#e9e6df', new THREE.Matrix4().makeTranslation(hl + 0.45, 0.3, s).premultiply(m));
+}
+
+/** The player's retro camper: exterior at the pad, interior room at (1000, 0, 0). */
+export function buildRV(bt: Batcher, col: CollisionWorld, layout: Layout): BuiltRV {
+  const group = new THREE.Group();
+  group.name = 'rv';
+  const anchors: Record<string, THREE.Object3D> = {};
+  const anchor = (name: string, x: number, y: number, z: number): void => {
+    const o = new THREE.Object3D();
+    o.name = name;
+    o.position.set(x, y, z);
+    group.add(o);
+    anchors[name] = o;
+  };
+
+  // ------------------------------------------------------------ exterior
+  const [rx, , rz] = layout.places.rv!;
+  const m = new THREE.Matrix4().makeTranslation(rx, 0, rz);
+  const L = 7.4;
+  const W = 2.4;
+  const hl = L / 2;
+  const hw = W / 2;
+  buildRvBody(bt, m);
+  const doorX = 2;
   addLocalCollider(col, m, 0.4, 0.6, 0.8, hl + 0.45, 0.3, -0.55);
   addLocalCollider(col, m, L + 0.4, 3.3, W + 0.1, 0, 1.65, 0);
   // camp chairs, cooler, doormat outside the door
