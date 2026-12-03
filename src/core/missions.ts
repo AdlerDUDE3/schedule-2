@@ -9,7 +9,9 @@ export type Trigger =
   | { type: 'readMessage'; id: string }
   | { type: 'dialogDone'; dialog: string }
   | { type: 'containerHas'; container: string; itemId: string }
-  | { type: 'playerHas'; itemId: string };
+  | { type: 'playerHas'; itemId: string }
+  /** Met by whichever of these happens first. */
+  | { type: 'any'; of: Trigger[] };
 
 export interface MissionDef {
   id: string;
@@ -33,6 +35,7 @@ function holds(t: Trigger, s: WorldState): boolean {
     return !!c && countItem(c, t.itemId) > 0;
   }
   if (t.type === 'playerHas') return Object.values(s.players).some((p) => countItem(p.inventory, t.itemId) > 0);
+  if (t.type === 'any') return t.of.some((x) => holds(x, s));
   return false;
 }
 
@@ -46,6 +49,8 @@ function matches(t: Trigger, sig: Signal, s: WorldState): boolean {
       return sig.type === 'readMessage' && sig.id === t.id;
     case 'dialogDone':
       return sig.type === 'dialogDone' && sig.dialog === t.dialog;
+    case 'any':
+      return t.of.some((x) => matches(x, sig, s));
     default:
       return holds(t, s);
   }

@@ -19,8 +19,8 @@ cash, inventory, health and look.
    - **Host Game:** pick a save slot (New or Continue). You get a 5-letter **room code**; send it to your
      friends. Press **Start** when everyone's in.
    - **Join Game:** type the host's room code. If the host has already started, you drop straight in.
-3. **Follow the phone.** Your objective is always at the top left, and the phone (**M**) has your
-   messages, a map with the next marker and the mission list.
+3. **Follow the phone.** Your objective is always at the top left, and the phone (**Tab**, or **M** for
+   the map) has your messages, a map with the next marker and the mission list.
 
 The host's browser runs the world. If the host leaves, the session ends for everyone. Only the host's
 browser saves: it autosaves every minute and after each mission, and **Save Now** is in the pause menu.
@@ -37,9 +37,10 @@ Saves can be exported and imported as `.json` files from the slot screen.
 | C | Crouch |
 | E | Interact / pick up / open |
 | V | Toggle first / third person |
-| I or Tab | Inventory |
+| I | Inventory |
 | 1–9 | Select hotbar slot |
-| M | Phone |
+| Tab | Phone |
+| M | Phone map |
 | Esc | Close menu / pause |
 | Space or Esc (in the intro) | Skip cinematic |
 

@@ -47,7 +47,13 @@ export const MISSIONS: MissionDef[] = [
     id: 'm3',
     title: 'A Message from Uncle',
     objectives: [
-      { id: 'walk', text: 'Walk to the payphone', trigger: { type: 'enterArea', area: 'payphone' }, marker: PAYPHONE },
+      // the call can be started from a little outside the area, so picking up the phone counts too
+      {
+        id: 'walk',
+        text: 'Walk to the payphone',
+        trigger: { type: 'any', of: [{ type: 'enterArea', area: 'payphone' }, { type: 'interact', target: 'payphone' }] },
+        marker: PAYPHONE,
+      },
       { id: 'call', text: 'Call Uncle Dez', trigger: { type: 'dialogDone', dialog: 'dez_call_1' }, marker: PAYPHONE },
       { id: 'store', text: "Check out Pump N' Go down the road", trigger: { type: 'enterArea', area: 'pumpngo_lot' }, marker: PUMPNGO },
     ],

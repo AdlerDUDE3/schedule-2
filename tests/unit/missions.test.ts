@@ -116,4 +116,13 @@ describe('missions', () => {
     expect(r.effects).toContainEqual({ to: 'b', fx: { kind: 'toast', text: 'Ana is on the phone with Uncle Dez' } });
     expect(r.effects.some((e) => e.to === 'a' || e.to === 'all')).toBe(false);
   });
+
+  test('calling Dez from just outside the payphone area still counts as reaching it', () => {
+    const s = setup();
+    s.org.missions = { active: ['m3'], completed: ['m1', 'm2'], objectiveIndex: { m3: 0 } };
+    applyIntent(s, 'a', { k: 'interact', target: 'payphone' }); // never entered the 4×4 m area
+    expect(currentObjective(s)?.text).toBe('Call Uncle Dez');
+    applyIntent(s, 'a', { k: 'dialogDone', dialog: 'dez_call_1' });
+    expect(currentObjective(s)?.text).toBe("Check out Pump N' Go down the road");
+  });
 });
