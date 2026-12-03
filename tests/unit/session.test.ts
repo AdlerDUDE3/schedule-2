@@ -28,6 +28,19 @@ describe('sessions', () => {
     await expect(ClientSession.join(t, code, me('c1'))).rejects.toThrow("You're already in this game in another tab");
   });
 
+  test('cancelling a join that is still connecting leaves no ghost behind', async () => {
+    const { t, host, code } = await hostUp();
+    const ac = new AbortController();
+    const pending = ClientSession.join(t, code, me('c1'), 10000, ac.signal);
+    ac.abort();
+    await expect(pending).rejects.toThrow('Cancelled');
+    await new Promise((r) => setTimeout(r, 20));
+    expect(host.connected()).toEqual(['h']);
+    const again = await ClientSession.join(t, code, me('c1'));
+    expect(again.myId).toBe('c1');
+    expect(host.connected().sort()).toEqual(['c1', 'h']);
+  });
+
   test('a wrong room code fails with a friendly message', async () => {
     const { t } = await hostUp();
     await expect(ClientSession.join(t, 'QQQQQ', me('c1'))).rejects.toThrow("Couldn't find that room");

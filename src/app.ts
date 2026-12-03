@@ -126,11 +126,11 @@ export class App {
   private async join(): Promise<void> {
     let session: ClientSession | null = null;
     let code = '';
-    const ok = await joinScreen(this.ui, async (c) => {
+    const ok = await joinScreen(this.ui, async (c, signal) => {
       code = c;
       try {
         const transport = await pickTransport(location.search);
-        session = await ClientSession.join(transport, c, this.me());
+        session = await ClientSession.join(transport, c, this.me(), 10000, signal);
       } catch (e) {
         throw joinError(e);
       }

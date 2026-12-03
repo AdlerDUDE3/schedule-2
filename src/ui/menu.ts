@@ -173,7 +173,7 @@ export function slotScreen(ui: HTMLElement, store: SaveStore): Promise<SlotChoic
  * Join → type the 5-letter room code. `attempt` connects and throws with a readable message on
  * failure; the screen shows it inline and lets the player retry or cancel.
  */
-export function joinScreen(ui: HTMLElement, attempt: (code: string) => Promise<void>): Promise<boolean> {
+export function joinScreen(ui: HTMLElement, attempt: (code: string, signal: AbortSignal) => Promise<void>): Promise<boolean> {
   return new Promise((resolve) => {
     const s = screen(ui, 'join');
     h('div', 'screen-title', s.panel, 'Join a game');
@@ -197,6 +197,7 @@ export function joinScreen(ui: HTMLElement, attempt: (code: string) => Promise<v
     const cancel = button(row, 'Cancel', 'btn', 'join-cancel');
     let busy = false;
     let cancelled = false;
+    let ac: AbortController | null = null;
     const submit = async (): Promise<void> => {
       if (busy || input.value.length !== 5) return;
       busy = true;
@@ -205,8 +206,9 @@ export function joinScreen(ui: HTMLElement, attempt: (code: string) => Promise<v
       status.innerHTML = '<span class="spinner"></span> Connecting…';
       go.disabled = true;
       input.disabled = true;
+      ac = new AbortController();
       try {
-        await attempt(input.value);
+        await attempt(input.value, ac.signal);
         if (cancelled) return;
         s.close();
         resolve(true);
@@ -226,6 +228,7 @@ export function joinScreen(ui: HTMLElement, attempt: (code: string) => Promise<v
     };
     cancel.onclick = () => {
       cancelled = true;
+      ac?.abort(); // a join still in flight must not leave a ghost seat behind
       s.close();
       resolve(false);
     };

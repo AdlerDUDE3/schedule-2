@@ -213,8 +213,15 @@ export class ClientSession {
     readonly myId: string,
   ) {}
 
-  static async join(transport: Transport, code: string, me: Me, timeoutMs = 10000): Promise<ClientSession> {
+  /** Joins a room. Aborting `signal` (the player pressed Cancel) closes any connection made meanwhile. */
+  static async join(transport: Transport, code: string, me: Me, timeoutMs = 10000, signal?: AbortSignal): Promise<ClientSession> {
+    const cancelled = (): Error => new Error('Cancelled');
+    if (signal?.aborted) throw cancelled();
     const conn = await transport.join(code.toUpperCase().trim(), timeoutMs);
+    if (signal?.aborted) {
+      conn.close();
+      throw cancelled();
+    }
     const session = new ClientSession(conn, me.playerId);
     return new Promise((resolve, reject) => {
       let settled = false;
@@ -224,6 +231,18 @@ export class ClientSession {
         conn.close();
         reject(new Error('Connection failed — the host did not answer'));
       }, timeoutMs);
+      signal?.addEventListener(
+        'abort',
+        () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          session.closedByMe = true;
+          conn.close();
+          reject(cancelled());
+        },
+        { once: true },
+      );
       conn.onMessage((raw) => {
         const m = parseHostMsg(raw);
         if (!m) return;
