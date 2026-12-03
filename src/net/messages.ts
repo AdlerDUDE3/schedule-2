@@ -2,12 +2,14 @@ import { validateAppearance, type Appearance } from '../character/appearance';
 import type { ClientEffect, Intent } from '../core/intents';
 import type { Pose, WorldState } from '../core/state';
 
-export const PROTOCOL = 1;
+export const PROTOCOL = 2;
 
 export type ClientMsg =
   | { t: 'hello'; protocol: number; playerId: string; name: string; appearance: Appearance }
   | { t: 'pose'; pose: Pose }
-  | { t: 'intent'; seq: number; intent: Intent };
+  | { t: 'intent'; seq: number; intent: Intent }
+  /** "Still here" — the reply to every state snapshot, so the host can free seats that go silent. */
+  | { t: 'alive' };
 
 export type HostMsg =
   | { t: 'welcome'; playerId: string; state: WorldState; inGame: boolean }
@@ -75,6 +77,8 @@ export function parseClientMsg(raw: unknown): ClientMsg | null {
       return isPose(raw.pose) ? { t: 'pose', pose: raw.pose } : null;
     case 'intent':
       return isNum(raw.seq) && isIntent(raw.intent) ? { t: 'intent', seq: raw.seq, intent: raw.intent } : null;
+    case 'alive':
+      return { t: 'alive' };
     default:
       return null;
   }

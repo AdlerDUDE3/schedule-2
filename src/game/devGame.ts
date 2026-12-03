@@ -18,6 +18,7 @@ export function runDevGame(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElem
   const me = { playerId: 'dev-host', name: appearance.name || 'Tester', appearance };
   const session = new HostSession(new MemoryTransport(), state, me);
   session.beginGame();
+  session.runLoop();
   const game = new Game(canvas, ui, session, me.playerId, { debug: q.get('debug') === '1' }, renderer);
   game.input.allowLock = true;
   game.start(false);

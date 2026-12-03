@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { ClientSession, HostSession } from '../../src/net/session';
 import { MemoryTransport } from '../../src/net/transport';
 import { createNewWorld } from '../../src/core/state';
+import { PROTOCOL } from '../../src/net/messages';
 import { defaultAppearance } from '../../src/character/appearance';
 
 const me = (id: string) => ({ playerId: id, name: id.toUpperCase(), appearance: defaultAppearance() });
@@ -84,5 +85,64 @@ describe('sessions', () => {
     await vi.waitFor(() => expect(host.poses.c1?.p).toEqual([5, 0, 5]));
     host.update(0.06);
     await vi.waitFor(() => expect(c2.poses.c1?.p).toEqual([5, 0, 5]));
+  });
+});
+
+describe('liveness', () => {
+  const tick = () => new Promise((r) => setTimeout(r, 5));
+
+  test('the host frees the seat of a connection that goes silent for 30 s', async () => {
+    const { t, host, code } = await hostUp();
+    const raw = await t.join(code);
+    raw.send({ t: 'hello', protocol: PROTOCOL, playerId: 'zombie', name: 'Z', appearance: defaultAppearance() });
+    await vi.waitFor(() => expect(host.connected()).toContain('zombie'));
+    for (let i = 0; i < 25; i++) {
+      host.update(1);
+      await tick();
+    }
+    expect(host.connected()).toContain('zombie'); // a long load freeze is not a disconnect
+    for (let i = 0; i < 6; i++) {
+      host.update(1);
+      await tick();
+    }
+    expect(host.connected()).toEqual(['h']);
+  });
+
+  test('a client that is only listening keeps its seat', async () => {
+    const { t, host, code } = await hostUp();
+    await ClientSession.join(t, code, me('c1'));
+    for (let i = 0; i < 40; i++) {
+      host.update(1);
+      await tick();
+    }
+    expect(host.connected().sort()).toEqual(['c1', 'h']);
+  });
+
+  test('a client gives up on a host that has gone silent', async () => {
+    const { t, code } = await hostUp();
+    const c1 = await ClientSession.join(t, code, me('c1'));
+    const left = vi.fn();
+    c1.on('hostLeft', left);
+    const t0 = performance.now();
+    for (let ms = 500; ms <= 19500; ms += 500) c1.checkAlive(t0 + ms);
+    expect(left).not.toHaveBeenCalled();
+    for (let ms = 20000; ms <= 21000; ms += 500) c1.checkAlive(t0 + ms);
+    expect(left).toHaveBeenCalledTimes(1);
+    c1.checkAlive(t0 + 40000);
+    expect(left).toHaveBeenCalledTimes(1);
+  });
+
+  test("a client's own stall (building the world, hidden tab) is not blamed on the host", async () => {
+    const { t, code } = await hostUp();
+    const c1 = await ClientSession.join(t, code, me('c1'));
+    const left = vi.fn();
+    c1.on('hostLeft', left);
+    const t0 = performance.now();
+    c1.checkAlive(t0 + 12000); // first check after a 12 s freeze of our own
+    expect(left).not.toHaveBeenCalled();
+    for (let ms = 12500; ms <= 31500; ms += 500) c1.checkAlive(t0 + ms);
+    expect(left).not.toHaveBeenCalled();
+    for (let ms = 32000; ms <= 33000; ms += 500) c1.checkAlive(t0 + ms);
+    expect(left).toHaveBeenCalledTimes(1);
   });
 });

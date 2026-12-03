@@ -150,9 +150,19 @@ export class Game {
     };
     document.addEventListener('pointerlockchange', onLock);
     this.cleanup.push(() => document.removeEventListener('pointerlockchange', onLock));
+    // save when the tab is hidden or closed (an IndexedDB write started in beforeunload alone may not finish)
     const onUnload = (): void => void this.save(false);
+    const onHide = (): void => {
+      if (document.visibilityState === 'hidden') void this.save(false);
+    };
     window.addEventListener('beforeunload', onUnload);
-    this.cleanup.push(() => window.removeEventListener('beforeunload', onUnload));
+    window.addEventListener('pagehide', onUnload);
+    document.addEventListener('visibilitychange', onHide);
+    this.cleanup.push(() => {
+      window.removeEventListener('beforeunload', onUnload);
+      window.removeEventListener('pagehide', onUnload);
+      document.removeEventListener('visibilitychange', onHide);
+    });
     const wakeAudio = (): void => Sfx.init();
     window.addEventListener('pointerdown', wakeAudio);
     window.addEventListener('keydown', wakeAudio);
@@ -372,9 +382,9 @@ export class Game {
       this.sinceSave += dt;
       if (this.sinceSave >= AUTOSAVE_EVERY) void this.save(true);
     }
+    if (!(this.session instanceof HostSession)) this.session.checkAlive();
     if (this.cinematic) {
-      // the intro owns the screen; keep the world ticking for everyone else
-      if (this.session instanceof HostSession) this.session.update(dt);
+      // the intro owns the screen; the host's world keeps ticking on its own beat (HostSession.runLoop)
       this.input.endFrame();
       return;
     }
@@ -424,8 +434,7 @@ export class Game {
     inp.consumePressed('KeyE');
 
     // the world
-    if (this.session instanceof HostSession) this.session.update(dt);
-    else s.time = advanceTime(s.time, dt); // smooth clock between host snapshots
+    if (!(this.session instanceof HostSession)) s.time = advanceTime(s.time, dt); // smooth clock between host snapshots
     const phone = this.world.city.anchors.rv_phone;
     if (phone) phone.visible = !s.org.flags.has_phone;
     const card = this.world.city.anchors.voss_card;

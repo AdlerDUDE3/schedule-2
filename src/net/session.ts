@@ -2,6 +2,7 @@ import type { Appearance } from '../character/appearance';
 import { applyIntent, tickWorld, type ClientEffect, type Intent, type IntentResult } from '../core/intents';
 import { ensurePlayer, type Pose, type WorldState } from '../core/state';
 import { parseClientMsg, parseHostMsg, PROTOCOL, type HostMsg } from './messages';
+import { startHostLoop } from './hostLoop';
 import { Emitter, makeRoomCode, TransportError, type Connection, type HostLink, type Transport } from './transport';
 
 export interface Me {
@@ -14,6 +15,10 @@ export const MAX_PLAYERS = 4;
 const STATE_INTERVAL = 0.2;
 const STATE_KEEPALIVE = 2;
 const POSE_INTERVAL = 0.05;
+/** Seconds of silence after which the host frees a client's seat (clients answer every state snapshot, ≥ every 2 s). */
+const CLIENT_TIMEOUT = 30; // generous: a slow laptop can freeze for seconds building the world
+/** Milliseconds of silence after which a client decides the host is gone (the host speaks 20×/s, but can freeze while loading). */
+const HOST_TIMEOUT = 20000;
 
 type HostEvents = {
   players: [string[]];
@@ -29,6 +34,9 @@ export class HostSession {
   inGame = false;
   private link: HostLink | null = null;
   private conns = new Map<string, Connection>();
+  private lastSeen = new Map<string, number>();
+  private clock = 0;
+  private stopLoop: (() => void) | null = null;
   private dirty = true;
   private sinceState = Infinity;
   private sincePoses = 0;
@@ -91,6 +99,7 @@ export class HostSession {
         if (this.conns.size + 1 >= MAX_PLAYERS) return reject(`Room is full (${MAX_PLAYERS}/${MAX_PLAYERS})`);
         id = m.playerId;
         this.conns.set(id, c);
+        this.lastSeen.set(id, this.clock);
         const rec = ensurePlayer(this.state, id, m.name, m.appearance);
         this.poses[id] = rec.pose;
         c.send({ t: 'welcome', playerId: id, state: this.state, inGame: this.inGame });
@@ -99,6 +108,7 @@ export class HostSession {
         return;
       }
       if (!id) return;
+      this.lastSeen.set(id, this.clock);
       if (m.t === 'pose') {
         this.poses[id] = m.pose;
         const rec = this.state.players[id];
@@ -109,14 +119,20 @@ export class HostSession {
       }
     });
     c.onClose(() => {
-      if (id && this.conns.get(id) === c) {
-        this.conns.delete(id);
-        delete this.poses[id];
-        this.state.sleeping = this.state.sleeping.filter((p) => p !== id);
-        this.dirty = true;
-        this.ev.players.emit(this.connected());
-      }
+      if (id) this.drop(id, c);
     });
+  }
+
+  /** Frees a seat (connection closed, or silent too long). */
+  private drop(id: string, c: Connection): void {
+    if (this.conns.get(id) !== c) return;
+    this.conns.delete(id);
+    this.lastSeen.delete(id);
+    delete this.poses[id];
+    this.state.sleeping = this.state.sleeping.filter((p) => p !== id);
+    this.dirty = true;
+    this.ev.players.emit(this.connected());
+    c.close();
   }
 
   private run(playerId: string, intent: Intent): IntentResult {
@@ -161,6 +177,10 @@ export class HostSession {
   }
 
   update(realDt: number): void {
+    this.clock += realDt;
+    for (const [id, c] of [...this.conns]) {
+      if (this.clock - (this.lastSeen.get(id) ?? this.clock) > CLIENT_TIMEOUT) this.drop(id, c);
+    }
     if (this.inGame) {
       for (const fx of tickWorld(this.state, realDt, this.connected())) {
         this.dirty = true;
@@ -181,7 +201,14 @@ export class HostSession {
     }
   }
 
+  /** Runs `update` on a real-time beat (independent of rendering) until `close()`. */
+  runLoop(start: typeof startHostLoop = startHostLoop): void {
+    this.stopLoop ??= start((dt) => this.update(dt));
+  }
+
   close(): void {
+    this.stopLoop?.();
+    this.stopLoop = null;
     for (const c of this.conns.values()) c.close();
     this.conns.clear();
     this.link?.close();
@@ -204,6 +231,9 @@ export class ClientSession {
   private seq = 0;
   private pending = new Map<number, (r: IntentResult) => void>();
   private closedByMe = false;
+  private gone = false;
+  private lastHeard = performance.now();
+  private lastCheck = performance.now();
   private lastPoseAt = -Infinity;
   private pendingPose: Pose | null = null;
   private ev = { start: new Emitter<[]>(), state: new Emitter<[WorldState]>(), fx: new Emitter<[ClientEffect]>(), hostLeft: new Emitter<[]>() };
@@ -262,6 +292,7 @@ export class ClientSession {
           }
           return;
         }
+        session.heard();
         session.handle(m);
       });
       conn.onClose(() => {
@@ -271,15 +302,38 @@ export class ClientSession {
           reject(new Error('Connection failed — the host closed the connection'));
           return;
         }
-        if (!session.closedByMe) session.ev.hostLeft.emit();
+        if (!session.closedByMe) session.hostGone();
       });
       conn.send({ t: 'hello', protocol: PROTOCOL, playerId: me.playerId, name: me.name, appearance: me.appearance });
     });
   }
 
+  private heard(): void {
+    this.lastHeard = performance.now();
+  }
+
+  private hostGone(): void {
+    if (this.gone) return;
+    this.gone = true;
+    this.ev.hostLeft.emit();
+  }
+
+  /** Call regularly: a host that has said nothing for 20 s is treated as gone (e.g. its network died). */
+  checkAlive(now = performance.now()): void {
+    // if *we* were frozen (world build, shader compile, hidden tab), the host's messages are just
+    // queued behind us — start a fresh window instead of blaming the host
+    if (now - this.lastCheck > 2000) this.lastHeard = Math.max(this.lastHeard, now);
+    this.lastCheck = now;
+    if (this.gone || this.closedByMe || now - this.lastHeard <= HOST_TIMEOUT) return;
+    this.closedByMe = true;
+    this.conn.close();
+    this.hostGone();
+  }
+
   private handle(m: HostMsg): void {
     switch (m.t) {
       case 'state':
+        this.conn.send({ t: 'alive' });
         this.state = m.state;
         this.ev.state.emit(m.state);
         break;

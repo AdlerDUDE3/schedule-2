@@ -96,15 +96,13 @@ export class App {
     refresh();
     session.on('players', refresh);
     session.on('state', refresh);
-    const timer = window.setInterval(() => session.update(0.1), 100); // keep pinging clients in the lobby
+    session.runLoop(); // the world's beat: lobby pings now, the game later, even while this tab is hidden
     lobby.onLeave = () => {
-      clearInterval(timer);
       session.close();
       lobby.close();
       void this.run();
     };
     lobby.onStart = () => {
-      clearInterval(timer);
       lobby.close();
       session.beginGame();
       const game = this.startGame(session, { slot: pick.slot, code });
@@ -147,6 +145,7 @@ export class App {
     const lobby = new Lobby(this.ui, { code, host: false, me: this.pid });
     // the host is whoever is in the world but isn't us and was there first; poses list who is connected
     const refresh = (): void => {
+      s.checkAlive();
       const ids = Array.from(new Set([...Object.keys(s.poses), this.pid]));
       const hostId = Object.keys(s.state.players).find((id) => id !== this.pid && ids.includes(id)) ?? null;
       lobby.setPlayers(this.lobbyPlayers(s.state, ids, hostId));
