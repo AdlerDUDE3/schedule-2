@@ -92,3 +92,21 @@ describe('tickWorld sleeping', () => {
     expect(s.time.minutes).toBe(1140);
   });
 });
+
+describe('prototype keys never reach plain-object lookups', () => {
+  test('takeAll on a prototype key fails cleanly instead of throwing', () => {
+    const s = createNewWorld(1);
+    ensurePlayer(s, 'a', 'Ana', defaultAppearance());
+    expect(applyIntent(s, 'a', { k: 'takeAll', container: 'constructor' }).ok).toBe(false);
+  });
+  test('an unknown player id that is a prototype key is just unknown', () => {
+    const s = createNewWorld(1);
+    expect(applyIntent(s, 'constructor', { k: 'wake' }).error).toBe('Unknown player');
+  });
+  test('ensurePlayer makes a real own record even for a prototype-named id', () => {
+    const s = createNewWorld(1);
+    const rec = ensurePlayer(s, 'constructor', 'Con', defaultAppearance());
+    expect(Object.prototype.hasOwnProperty.call(s.players, 'constructor')).toBe(true);
+    expect(rec.id).toBe('constructor');
+  });
+});

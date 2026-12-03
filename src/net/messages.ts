@@ -24,6 +24,9 @@ type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);
 const isStr = (x: unknown, max = 64): x is string => typeof x === 'string' && x.length > 0 && x.length <= max;
 const isNum = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
+/** An id from a peer that is safe to use as a plain-object key (never `__proto__`, `constructor`, …). */
+const isKey = (x: unknown): x is string => isStr(x) && !(x in Object.prototype);
+const isPlayerId = (x: unknown): x is string => isKey(x) && /^[A-Za-z0-9_-]{1,32}$/.test(x);
 const ANIMS = new Set(['idle', 'walk', 'run', 'crouch', 'jump']);
 
 export function isPose(x: unknown): x is Pose {
@@ -33,7 +36,7 @@ export function isPose(x: unknown): x is Pose {
 }
 
 function isInvRef(x: unknown): boolean {
-  return isObj(x) && (x.kind === 'player' || (x.kind === 'container' && isStr(x.id)));
+  return isObj(x) && (x.kind === 'player' || (x.kind === 'container' && isKey(x.id)));
 }
 
 export function isIntent(x: unknown): x is Intent {
@@ -42,17 +45,17 @@ export function isIntent(x: unknown): x is Intent {
     case 'moveSlot':
       return isInvRef(x.from) && isInvRef(x.to) && Number.isInteger(x.fromIdx) && Number.isInteger(x.toIdx);
     case 'takeAll':
-      return isStr(x.container);
+      return isKey(x.container);
     case 'interact':
-      return isStr(x.target);
+      return isKey(x.target);
     case 'enterArea':
-      return isStr(x.area);
+      return isKey(x.area);
     case 'readMessage':
-      return isStr(x.id);
+      return isKey(x.id);
     case 'dialogDone':
-      return isStr(x.dialog);
+      return isKey(x.dialog);
     case 'sleep':
-      return isStr(x.bed);
+      return isKey(x.bed);
     case 'wake':
       return true;
     case 'debugAddCard':
@@ -66,7 +69,7 @@ export function parseClientMsg(raw: unknown): ClientMsg | null {
   if (!isObj(raw)) return null;
   switch (raw.t) {
     case 'hello':
-      if (!isNum(raw.protocol) || !isStr(raw.playerId) || typeof raw.name !== 'string' || !isObj(raw.appearance)) return null;
+      if (!isNum(raw.protocol) || !isPlayerId(raw.playerId) || typeof raw.name !== 'string' || !isObj(raw.appearance)) return null;
       return { t: 'hello', protocol: raw.protocol, playerId: raw.playerId, name: validateAppearance({ ...raw.appearance, name: raw.name }).name, appearance: validateAppearance(raw.appearance) };
     case 'pose':
       return isPose(raw.pose) ? { t: 'pose', pose: raw.pose } : null;

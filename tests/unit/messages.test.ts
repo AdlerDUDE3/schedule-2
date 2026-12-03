@@ -62,3 +62,24 @@ describe('transport helpers', () => {
     expect(got).toHaveLength(1);
   });
 });
+
+describe('untrusted ids', () => {
+  const hello = (playerId: unknown) => ({ t: 'hello', protocol: PROTOCOL, playerId, name: 'X', appearance: defaultAppearance() });
+  test.each(['__proto__', 'constructor', 'toString', 'hasOwnProperty', 'a b', 'x'.repeat(33), 'é'])('rejects playerId %j', (id) => {
+    expect(parseClientMsg(hello(id))).toBeNull();
+  });
+  test('accepts ordinary ids', () => {
+    expect(parseClientMsg(hello('a'))?.t).toBe('hello');
+    expect(parseClientMsg(hello('3f9c2b7d0e1a4c5b6d7e'))?.t).toBe('hello');
+    expect(parseClientMsg(hello('dev_host-2'))?.t).toBe('hello');
+  });
+  test.each([
+    { k: 'takeAll', container: 'constructor' },
+    { k: 'takeAll', container: '__proto__' },
+    { k: 'moveSlot', from: { kind: 'player' }, to: { kind: 'container', id: 'toString' }, fromIdx: 0, toIdx: 0 },
+    { k: 'interact', target: '__proto__' },
+    { k: 'enterArea', area: 'constructor' },
+  ])('rejects intents that name prototype keys: %j', (intent) => {
+    expect(parseClientMsg({ t: 'intent', seq: 1, intent })).toBeNull();
+  });
+});

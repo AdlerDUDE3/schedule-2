@@ -26,11 +26,11 @@ export interface IntentResult {
 import { advanceTime, canSleep, wakeTime } from './clock';
 import { addItem, moveSlot, type Inventory } from './inventory';
 import { advanceMissions, type Signal } from './missions';
-import type { WorldState } from './state';
+import { own, type WorldState } from './state';
 
 function resolveInv(s: WorldState, playerId: string, ref: InvRef): Inventory | null {
-  if (ref.kind === 'player') return s.players[playerId]?.inventory ?? null;
-  return s.containers[ref.id] ?? null;
+  if (ref.kind === 'player') return own(s.players, playerId)?.inventory ?? null;
+  return own(s.containers, ref.id) ?? null;
 }
 
 const fail = (error: string): IntentResult => ({ ok: false, error, effects: [] });
@@ -42,7 +42,7 @@ function withSignal(s: WorldState, sig: Signal, base: IntentResult): IntentResul
 
 /** Host-side rules. Mutates the state and returns the outcome plus effects to deliver. */
 export function applyIntent(s: WorldState, playerId: string, intent: Intent, opts: { debug?: boolean } = {}): IntentResult {
-  const player = s.players[playerId];
+  const player = own(s.players, playerId);
   if (!player) return fail('Unknown player');
   const ok = (effects: IntentResult['effects'] = []): IntentResult => ({ ok: true, effects });
   switch (intent.k) {
@@ -56,7 +56,7 @@ export function applyIntent(s: WorldState, playerId: string, intent: Intent, opt
       return withSignal(s, { type: 'inventoryChanged' }, ok());
     }
     case 'takeAll': {
-      const c = s.containers[intent.container];
+      const c = own(s.containers, intent.container);
       if (!c) return fail('That storage is gone');
       let full = false;
       for (let i = 0; i < c.slots.length; i++) {

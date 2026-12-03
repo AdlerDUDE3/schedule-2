@@ -1,7 +1,7 @@
 import { MISSIONS } from '../data/missions';
 import type { ClientEffect } from './intents';
 import { countItem } from './inventory';
-import type { PhoneMessage, WorldState } from './state';
+import { own, type PhoneMessage, type WorldState } from './state';
 
 export type Trigger =
   | { type: 'interact'; target: string }
@@ -29,7 +29,7 @@ export type Signal =
 /** True when a state-based trigger (`*Has`) holds right now. Event triggers never "hold". */
 function holds(t: Trigger, s: WorldState): boolean {
   if (t.type === 'containerHas') {
-    const c = s.containers[t.container];
+    const c = own(s.containers, t.container);
     return !!c && countItem(c, t.itemId) > 0;
   }
   if (t.type === 'playerHas') return Object.values(s.players).some((p) => countItem(p.inventory, t.itemId) > 0);

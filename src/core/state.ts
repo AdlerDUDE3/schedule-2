@@ -94,8 +94,13 @@ export function createNewWorld(seed: number): WorldState {
   };
 }
 
+/** Own-property lookup, so ids like `constructor` never resolve to Object.prototype members. */
+export function own<T>(rec: Record<string, T>, key: string): T | undefined {
+  return Object.prototype.hasOwnProperty.call(rec, key) ? rec[key] : undefined;
+}
+
 export function ensurePlayer(s: WorldState, id: string, name: string, appearance: Appearance): PlayerRecord {
-  const existing = s.players[id];
+  const existing = own(s.players, id);
   if (existing) {
     existing.name = name;
     existing.appearance = appearance;
