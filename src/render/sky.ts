@@ -127,10 +127,10 @@ export class Sky {
 
     this.sun.color.set('#fff1d6').lerp(new THREE.Color('#ffb27a'), dusk * 0.8);
     if (day <= 0.02) this.sun.color.set('#9fb4e6');
-    this.sun.intensity = day > 0.02 ? 0.4 + day * 2.4 : 0.45;
-    this.hemi.intensity = 0.5 + day * 0.65;
-    this.hemi.color.set('#d6e8ff').lerp(new THREE.Color('#5d6f9e'), this.night);
-    this.hemi.groundColor.set('#6b5a42').lerp(new THREE.Color('#1c1a24'), this.night);
+    this.sun.intensity = day > 0.02 ? 0.4 + day * 2.4 : 0.6;
+    this.hemi.intensity = 0.7 + day * 0.45; // nights stay readable
+    this.hemi.color.set('#d6e8ff').lerp(new THREE.Color('#7486b8'), this.night);
+    this.hemi.groundColor.set('#6b5a42').lerp(new THREE.Color('#3a3548'), this.night);
     this.starMat.opacity = Math.max(0, this.night - 0.3) * 1.3;
 
     const f = focus ?? new THREE.Vector3();

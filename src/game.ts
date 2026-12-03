@@ -472,7 +472,7 @@ export class Game {
       this.world.scene.add(this.avatar.root);
     }
     const a = this.avatar!;
-    a.root.visible = this.ctl.thirdPerson;
+    a.root.visible = this.ctl.thirdPerson && this.ctl.showBody;
     if (!a.root.visible) return;
     a.root.position.set(...this.ctl.pos);
     a.root.rotation.y = this.ctl.yaw + Math.PI;

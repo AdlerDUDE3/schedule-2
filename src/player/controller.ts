@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { thirdPersonRig } from './camera';
 import type { Anim, Pose } from '../core/state';
 import type { CollisionWorld, Vec3 } from '../physics/collision';
 import type { Settings } from '../ui/settings';
@@ -12,6 +13,8 @@ export class PlayerController {
   yaw = 0;
   pitch = 0;
   thirdPerson = false;
+  /** Third person with room for the camera behind: draw the local player's body. */
+  showBody = false;
   /** When false, ignores movement and look input (menus open) but keeps gravity. */
   enabled = true;
   grounded = true;
@@ -101,13 +104,12 @@ export class PlayerController {
     cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
     if (!this.thirdPerson) {
       cam.position.copy(head);
+      this.showBody = false;
       return;
     }
-    const back = new THREE.Vector3(0, 0, 1).applyEuler(new THREE.Euler(this.pitch, this.yaw, 0, 'YXZ'));
-    const side = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
-    const pivot = head.clone().add(side.multiplyScalar(0.5));
-    const dist = this.world.raycast([pivot.x, pivot.y, pivot.z], [back.x, back.y, back.z], 3);
-    cam.position.copy(pivot).add(back.multiplyScalar(Math.max(0.3, dist - 0.2)));
+    const rig = thirdPersonRig([head.x, head.y, head.z], this.yaw, this.pitch, (f, d, m) => this.world.raycast(f, d, m));
+    cam.position.set(...rig.pos);
+    this.showBody = rig.showBody;
   }
 
   pose(): Pose {
