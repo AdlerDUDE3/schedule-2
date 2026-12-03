@@ -108,6 +108,20 @@ describe('liveness', () => {
     expect(host.connected()).toEqual(['h']);
   });
 
+  test('a player whose old tab died can rejoin straight away (the silent ghost is replaced)', async () => {
+    const { t, host, code } = await hostUp();
+    const raw = await t.join(code); // the crashed tab: joined, then never speaks again
+    raw.send({ t: 'hello', protocol: PROTOCOL, playerId: 'c1', name: 'C1', appearance: defaultAppearance() });
+    await vi.waitFor(() => expect(host.connected()).toContain('c1'));
+    for (let i = 0; i < 6; i++) {
+      host.update(1);
+      await tick();
+    }
+    const again = await ClientSession.join(t, code, me('c1'));
+    expect(again.myId).toBe('c1');
+    expect(host.connected().sort()).toEqual(['c1', 'h']);
+  });
+
   test('a client that is only listening keeps its seat', async () => {
     const { t, host, code } = await hostUp();
     await ClientSession.join(t, code, me('c1'));

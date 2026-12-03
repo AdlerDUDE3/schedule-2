@@ -16,6 +16,8 @@ const STATE_INTERVAL = 0.2;
 const STATE_KEEPALIVE = 2;
 const POSE_INTERVAL = 0.05;
 /** Seconds of silence after which the host frees a client's seat (clients answer every state snapshot, ≥ every 2 s). */
+/** A seat this silent can be taken over by the same player reconnecting (live tabs speak every ≤ 2 s). */
+const STALE_SEAT = 5;
 const CLIENT_TIMEOUT = 30; // generous: a slow laptop can freeze for seconds building the world
 /** Milliseconds of silence after which a client decides the host is gone (the host speaks 20×/s, but can freeze while loading). */
 const HOST_TIMEOUT = 20000;
@@ -98,6 +100,10 @@ export class HostSession {
           setTimeout(() => c.close(), 50);
         };
         if (m.protocol !== PROTOCOL) return reject('Version mismatch — refresh the page');
+        const old = this.conns.get(m.playerId);
+        // a live tab answers every snapshot (≥ every 2 s); one silent for 5 s is a crashed/killed
+        // tab whose close never arrived, so the same player reconnecting replaces it
+        if (old && this.clock - (this.lastSeen.get(m.playerId) ?? this.clock) > STALE_SEAT) this.drop(m.playerId, old);
         if (m.playerId === this.me.playerId || this.conns.has(m.playerId)) return reject("You're already in this game in another tab");
         if (this.conns.size + 1 >= MAX_PLAYERS) return reject(`Room is full (${MAX_PLAYERS}/${MAX_PLAYERS})`);
         id = m.playerId;
