@@ -24,6 +24,8 @@ type HostEvents = {
   players: [string[]];
   fx: [ClientEffect];
   state: [WorldState];
+  /** The room was lost (fatal network error): every client is gone and nobody new can join. */
+  linkLost: [];
 };
 
 /** Runs the authoritative world in the host's browser. */
@@ -40,7 +42,7 @@ export class HostSession {
   private dirty = true;
   private sinceState = Infinity;
   private sincePoses = 0;
-  private ev = { players: new Emitter<HostEvents['players']>(), fx: new Emitter<HostEvents['fx']>(), state: new Emitter<HostEvents['state']>() };
+  private ev = { players: new Emitter<HostEvents['players']>(), fx: new Emitter<HostEvents['fx']>(), state: new Emitter<HostEvents['state']>(), linkLost: new Emitter<[]>() };
 
   constructor(
     private transport: Transport,
@@ -62,6 +64,7 @@ export class HostSession {
         this.link = await this.transport.host(code);
         this.code = code;
         this.link.onConnection((c) => this.accept(c));
+        this.link.onClose(() => this.ev.linkLost.emit());
         return code;
       } catch (e) {
         lastErr = e;

@@ -141,7 +141,10 @@ export class Game {
       this.root.appendChild(this.overlay);
     }
     this.ctl.onStep = () => this.onSound(this.area === 'rv_interior' ? 'step_wood' : this.onRoad() ? 'step_asphalt' : 'step_grass');
-    if (session instanceof HostSession) session.on('fx', (fx) => this.handleFx(fx));
+    if (session instanceof HostSession) {
+      session.on('fx', (fx) => this.handleFx(fx));
+      session.on('linkLost', () => this.toasts.show('Lost the connection to the multiplayer service — friends were disconnected. Save, then host again to play together.', 9000));
+    }
     else session.on('fx', (fx) => this.handleFx(fx));
     if (!(session instanceof HostSession)) session.on('hostLeft', () => this.end('Host left — session ended'));
     // losing the mouse (Esc in the browser) with nothing open → pause

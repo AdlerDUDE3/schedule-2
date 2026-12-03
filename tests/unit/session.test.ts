@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { ClientSession, HostSession } from '../../src/net/session';
-import { MemoryTransport } from '../../src/net/transport';
+import { MemoryTransport, type Transport } from '../../src/net/transport';
 import { createNewWorld } from '../../src/core/state';
 import { PROTOCOL } from '../../src/net/messages';
 import { defaultAppearance } from '../../src/character/appearance';
@@ -144,5 +144,23 @@ describe('liveness', () => {
     expect(left).not.toHaveBeenCalled();
     for (let ms = 32000; ms <= 33000; ms += 500) c1.checkAlive(t0 + ms);
     expect(left).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('room loss', () => {
+  test('the host is told when the room itself is lost', async () => {
+    let lose = (): void => undefined;
+    const t: Transport = {
+      host: async () => ({ onConnection: () => undefined, onClose: (cb) => void (lose = cb), close: () => undefined }),
+      join: async () => {
+        throw new Error('unused');
+      },
+    };
+    const host = new HostSession(t, createNewWorld(1), me('h'));
+    await host.start();
+    const lost = vi.fn();
+    host.on('linkLost', lost);
+    lose();
+    expect(lost).toHaveBeenCalledTimes(1);
   });
 });

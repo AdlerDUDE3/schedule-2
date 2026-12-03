@@ -48,6 +48,7 @@ export class LocalTransport implements Transport {
     addEventListener('beforeunload', () => post({ kind: 'bye', from: me, to: '*' }));
     return {
       onConnection: (cb) => em.on(cb),
+      onClose: () => undefined, // a BroadcastChannel room can't be lost
       close: () => {
         post({ kind: 'bye', from: me, to: '*' });
         ch.close();

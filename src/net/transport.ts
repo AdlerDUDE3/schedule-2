@@ -9,6 +9,8 @@ export interface Connection {
 
 export interface HostLink {
   onConnection(cb: (c: Connection) => void): void;
+  /** The room itself is gone (fatal network error); every player has been disconnected. */
+  onClose(cb: () => void): void;
   close(): void;
 }
 
@@ -58,6 +60,7 @@ export class MemoryTransport implements Transport {
     this.rooms.set(code, em);
     return {
       onConnection: (cb) => em.on(cb),
+      onClose: () => undefined,
       close: () => {
         this.rooms.delete(code);
         for (const c of this.live.get(code) ?? []) c.close();
