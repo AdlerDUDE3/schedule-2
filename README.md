@@ -19,7 +19,7 @@ cash, inventory, health and look.
    - **Host Game:** pick a save slot (New or Continue). You get a 5-letter **room code**; send it to your
      friends. Press **Start** when everyone's in.
    - **Join Game:** type the host's room code. If the host has already started, you drop straight in.
-3. **Follow the phone.** Your objective is always at the top left, and the phone (**Tab**, or **M** for
+3. **Follow the phone.** Your objective is always at the top right, and the phone (**Tab**, or **M** for
    the map) has your messages, a map with the next marker and the mission list.
 
 The host's browser runs the world. If the host leaves, the session ends for everyone. Only the host's

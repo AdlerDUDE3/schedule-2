@@ -10,6 +10,7 @@ export class PostFx {
   private composer: EffectComposer | null = null;
   private ao: GTAOPass | null = null;
   private size = new THREE.Vector2();
+  private pixelRatio = 0;
 
   constructor(
     private renderer: THREE.WebGLRenderer,
@@ -49,8 +50,10 @@ export class PostFx {
       return;
     }
     const s = this.renderer.getSize(new THREE.Vector2());
-    if (s.x !== this.size.x || s.y !== this.size.y) {
+    const pr = this.renderer.getPixelRatio();
+    if (s.x !== this.size.x || s.y !== this.size.y || pr !== this.pixelRatio) {
       this.size.copy(s);
+      this.pixelRatio = pr;
       this.composer.setSize(s.x, s.y);
       this.composer.setPixelRatio(this.renderer.getPixelRatio());
     }

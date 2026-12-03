@@ -12,7 +12,7 @@ import { HostSession, type AnySession } from './net/session';
 import { PlayerController } from './player/controller';
 import { Input } from './player/input';
 import { PostFx } from './render/post';
-import { fitToWindow } from './render/renderer';
+import { applyQuality, fitToWindow } from './render/renderer';
 import { playIntro } from './ui/cinematic';
 import { DialogUi } from './ui/dialog';
 import { exportSave } from './ui/menu';
@@ -89,6 +89,8 @@ export class Game {
     private renderer: THREE.WebGLRenderer,
   ) {
     this.world = createWorldScene(this.settings.quality);
+    applyQuality(renderer, this.settings.quality);
+    this.world.sky.setShadowQuality(this.settings.quality);
     this.post = new PostFx(renderer, this.world.scene, this.world.camera, this.settings.quality);
     this.input = new Input(canvas);
     this.ctl = new PlayerController(this.world.camera, this.world.city.collision, this.input, () => this.settings);
@@ -108,6 +110,8 @@ export class Game {
     this.settingsPanel.onChange((st) => {
       this.settings = st;
       this.post.setQuality(st.quality);
+      applyQuality(this.renderer, st.quality);
+      this.world.sky.setShadowQuality(st.quality);
       Sfx.setVolumes(st);
     });
     Sfx.setVolumes(this.settings);

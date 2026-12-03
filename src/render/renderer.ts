@@ -13,9 +13,9 @@ export function createRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer {
   return renderer;
 }
 
+/** Render resolution for a quality level (shadows are per-light: Sky.setShadowQuality). */
 export function applyQuality(renderer: THREE.WebGLRenderer, q: Quality): void {
   renderer.setPixelRatio(q === 'low' ? 0.75 : q === 'medium' ? Math.min(devicePixelRatio, 1) : Math.min(devicePixelRatio, 1.5));
-  renderer.shadowMap.enabled = q !== 'low';
 }
 
 /** Resizes renderer + camera to the window if needed. */
