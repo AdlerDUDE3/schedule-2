@@ -42,6 +42,34 @@ describe('save', () => {
     expect(JSON.stringify(await readSlot(store, 2))).toBe(before);
   });
 
+  test('a file damaged deep inside is rejected and the slot is left untouched', async () => {
+    const store = memStore();
+    await writeSlot(store, serializeSave(world(), 1));
+    const before = JSON.stringify(await readSlot(store, 1));
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const breakers: ((f: any) => void)[] = [
+      (f) => (f.state.org.missions = {}),
+      (f) => (f.state.org.missions.objectiveIndex = { m1: 'x' }),
+      (f) => (f.state.players.p1.pose = {}),
+      (f) => (f.state.players.p1.pose.p = [0, 'a', 0]),
+      (f) => (f.state.players.p1.inventory.slots[0] = 'junk'),
+      (f) => (f.state.players.p1.inventory.slots[0] = { itemId: 'cash_stack', qty: -3 }),
+      (f) => (f.state.containers.crate_dez.slots[0] = { qty: 1 }),
+      (f) => (f.state.org.messages = [null]),
+      (f) => (f.state.players.p1.appearance = 'nope'),
+      (f) => (f.state.sleeping = [5]),
+    ];
+    for (const br of breakers) {
+      const f = JSON.parse(JSON.stringify(serializeSave(world(), 1)));
+      br(f);
+      await expect(importInto(store, 1, JSON.stringify(f)), br.toString()).rejects.toThrow('Save file is damaged');
+    }
+    // non-finite numbers only exist in hand-edited JSON text
+    const text = JSON.stringify(serializeSave(world(), 1)).replace(/"minutes":[0-9.]+/, '"minutes":1e999');
+    await expect(importInto(store, 1, text)).rejects.toThrow('Save file is damaged');
+    expect(JSON.stringify(await readSlot(store, 1))).toBe(before);
+  });
+
   test('importing a good file writes it into the chosen slot', async () => {
     const store = memStore();
     const text = JSON.stringify(serializeSave(world(), 1));

@@ -140,6 +140,7 @@ export function slotScreen(ui: HTMLElement, store: SaveStore): Promise<SlotChoic
         };
         const imp = button(row, 'Import', 'btn', `slot-${slot}-import`);
         imp.onclick = () => {
+          if (info && !confirm(`Import a save into slot ${slot}? The save that's there now will be replaced.`)) return;
           const input = document.createElement('input');
           input.type = 'file';
           input.accept = '.json,application/json';

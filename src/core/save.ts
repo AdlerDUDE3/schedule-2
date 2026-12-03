@@ -44,20 +44,35 @@ export function serializeSave(state: WorldState, slot: SlotId, now: Date = new D
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
+const isNum = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
+const isStrArr = (x: unknown): x is string[] => Array.isArray(x) && x.every((v) => typeof v === 'string');
+const isStack = (x: unknown): boolean => x === null || (isObj(x) && typeof x.itemId === 'string' && Number.isInteger(x.qty) && (x.qty as number) > 0);
+const isInv = (x: unknown): boolean => isObj(x) && Array.isArray(x.slots) && x.slots.every(isStack);
+const isPose = (x: unknown): boolean =>
+  isObj(x) && Array.isArray(x.p) && x.p.length === 3 && x.p.every(isNum) && isNum(x.yaw) && isNum(x.pitch) && typeof x.anim === 'string' && typeof x.tp === 'boolean';
+const isMessage = (m: unknown): boolean =>
+  isObj(m) && typeof m.id === 'string' && typeof m.from === 'string' && typeof m.text === 'string' && isNum(m.day) && isNum(m.minutes) && typeof m.read === 'boolean';
+
+/**
+ * Checks the whole tree, not just the top level: a hand-edited save that is broken deep inside
+ * must be refused at import, not crash the game later (and must never overwrite a good slot).
+ */
 function looksLikeState(s: unknown): s is WorldState {
   if (!isObj(s)) return false;
   const { time, org, players, containers, sleeping } = s;
-  if (!isObj(time) || typeof time.day !== 'number' || typeof time.minutes !== 'number') return false;
-  if (!isObj(org) || typeof org.cardBalance !== 'number' || typeof org.xp !== 'number') return false;
-  if (!isObj(org.flags) || !isObj(org.missions) || !Array.isArray(org.messages)) return false;
-  if (!isObj(players) || !isObj(containers) || !Array.isArray(sleeping)) return false;
+  if (!isObj(time) || !isNum(time.day) || !isNum(time.minutes)) return false;
+  if (!isObj(org) || !isNum(org.cardBalance) || !isNum(org.xp)) return false;
+  if (!isObj(org.flags) || !Object.values(org.flags).every((v) => typeof v === 'boolean')) return false;
+  const m = org.missions;
+  if (!isObj(m) || !isStrArr(m.active) || !isStrArr(m.completed) || !isObj(m.objectiveIndex)) return false;
+  if (!Object.values(m.objectiveIndex).every((v) => Number.isInteger(v) && (v as number) >= 0)) return false;
+  if (!Array.isArray(org.messages) || !org.messages.every(isMessage)) return false;
+  if (!isObj(players) || !isObj(containers) || !isStrArr(sleeping)) return false;
   for (const p of Object.values(players)) {
-    if (!isObj(p) || typeof p.id !== 'string' || typeof p.cash !== 'number' || !isObj(p.inventory) || !Array.isArray(p.inventory.slots) || !isObj(p.pose)) return false;
+    if (!isObj(p) || typeof p.id !== 'string' || typeof p.name !== 'string' || !isObj(p.appearance)) return false;
+    if (!isNum(p.cash) || !isNum(p.health) || typeof p.area !== 'string' || !isInv(p.inventory) || !isPose(p.pose)) return false;
   }
-  for (const c of Object.values(containers)) {
-    if (!isObj(c) || !Array.isArray(c.slots)) return false;
-  }
-  return true;
+  return Object.values(containers).every(isInv);
 }
 
 /** Migration table: index = version being upgraded from. */
