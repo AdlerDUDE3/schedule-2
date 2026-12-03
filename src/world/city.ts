@@ -3,7 +3,7 @@ import { CollisionWorld } from '../physics/collision';
 import { PALETTE, shade } from '../render/style';
 import { glowTex, grassTex } from '../render/textures';
 import { addLocalCollider, Batcher, buildBuilding, makeSign, setWindowGlow, unitBox } from './builders';
-import type { Layout } from './layout';
+import { fenceSegments, type Layout } from './layout';
 import { addCar, buildFoliage, intersectionSigns, streetClutter } from './props';
 import { buildRV } from './rv';
 
@@ -198,12 +198,22 @@ export function buildCity(layout: Layout, quality: 'low' | 'medium' | 'high' = '
   }
 
   // ---- RV park props ----
-  // wooden rail fence around the park (gap at the entrance)
-  for (let z = -60; z <= 60; z += 3) if (Math.abs(z) > 6) bt.box(0.18, 1.1, 0.18, -205, 0.55, z, 'wood', PALETTE.woodDark);
-  bt.box(0.1, 0.12, 54, -205, 0.85, -33, 'wood', PALETTE.wood);
-  bt.box(0.1, 0.12, 54, -205, 0.85, 33, 'wood', PALETTE.wood);
-  col.addBox({ min: [-205.2, 0, -60], max: [-204.8, 1.1, -6] });
-  col.addBox({ min: [-205.2, 0, 6], max: [-204.8, 1.1, 60] });
+  // wooden rail fence along the park's east side, open at the entrance and at a side gate
+  const fence = layout.parkFence;
+  for (const [a, b] of fenceSegments(fence)) {
+    for (let z = a; z <= b + 0.01; z += Math.max(1, (b - a) / Math.max(1, Math.round((b - a) / 3)))) bt.box(0.18, 1.1, 0.18, fence.x, 0.55, z, 'wood', PALETTE.woodDark);
+    bt.box(0.1, 0.12, b - a, fence.x, 0.85, (a + b) / 2, 'wood', PALETTE.wood);
+    bt.box(0.1, 0.12, b - a, fence.x, 0.45, (a + b) / 2, 'wood', PALETTE.wood);
+    col.addBox({ min: [fence.x - 0.2, 0, a], max: [fence.x + 0.2, 1.1, b] });
+  }
+  // side gate: taller painted posts so the opening reads from a distance (and at night)
+  for (const [a, b] of fence.gaps) {
+    if (a < 0 && b > 0) continue; // the main entrance has its sign
+    for (const z of [a, b]) {
+      bt.box(0.26, 1.7, 0.26, fence.x, 0.85, z, 'paint', '#e8e2d0');
+      bt.box(0.3, 0.12, 0.3, fence.x, 1.76, z, 'paint', PALETTE.red);
+    }
+  }
   // entrance sign
   bt.box(0.3, 3.2, 0.3, -204, 1.6, -7, 'wood', PALETTE.woodDark);
   bt.box(0.3, 3.2, 0.3, -204, 1.6, 7, 'wood', PALETTE.woodDark);

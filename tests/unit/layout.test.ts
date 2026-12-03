@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { areaAt, LAYOUT, buildingFootprint } from '../../src/world/layout';
+import { areaAt, LAYOUT, buildingFootprint, fenceSegments } from '../../src/world/layout';
 
 describe('layout', () => {
   test('payphone area is found at the payphone', () => {
@@ -43,5 +43,17 @@ describe('layout', () => {
         expect(overlap, `${b.id} is on a road`).toBe(false);
       }
     }
+  });
+  test('walking straight from the payphone to Pump N\' Go passes through a gate in the park fence', () => {
+    const [x0, , z0] = LAYOUT.places.payphone!;
+    const [x1, , z1] = LAYOUT.places.pumpngoDoor!;
+    const f = LAYOUT.parkFence;
+    const z = z0 + ((f.x - x0) / (x1 - x0)) * (z1 - z0); // where the straight line crosses the fence
+    const solid = fenceSegments(f);
+    // shoulder room: a 0.8 m-wide player fits through
+    expect(solid.some(([a, b]) => z + 0.4 > a && z - 0.4 < b)).toBe(false);
+  });
+  test('the main entrance by the sign stays open', () => {
+    expect(fenceSegments(LAYOUT.parkFence).some(([a, b]) => a < 0 && b > 0)).toBe(false);
   });
 });

@@ -45,6 +45,21 @@ export interface Layout {
   roadblocks: { x: number; z: number; rotY: number; text: string }[];
   water: { min: [number, number]; max: [number, number] };
   places: Record<string, [number, number, number]>;
+  /** The RV park's east rail fence: a line at x from z=`from` to z=`to`, open across each gap. */
+  parkFence: { x: number; from: number; to: number; gaps: [number, number][] };
+}
+
+/** The solid stretches of a fence (its length minus the gaps), as [zStart, zEnd] pairs. */
+export function fenceSegments(f: Layout['parkFence']): [number, number][] {
+  const gaps = [...f.gaps].sort((a, b) => a[0] - b[0]);
+  const out: [number, number][] = [];
+  let z = f.from;
+  for (const [a, b] of gaps) {
+    if (a > z) out.push([z, Math.min(a, f.to)]);
+    z = Math.max(z, b);
+  }
+  if (z < f.to) out.push([z, f.to]);
+  return out;
 }
 
 export function buildingFootprint(b: BuildingDef): { min: [number, number]; max: [number, number] } {
@@ -203,6 +218,8 @@ export const LAYOUT: Layout = {
     pumpngoDoor: [-109.2, 0, -26.4],
     firePit: [-249, 0, 0],
   },
+  // main entrance by the sign, plus a side gate on the straight walk from the payphone to Pump N' Go
+  parkFence: { x: -205, from: -60, to: 60, gaps: [[-6, 6], [-26, -14]] },
 };
 
 export function areaAt(layout: Layout, x: number, z: number): string | null {
